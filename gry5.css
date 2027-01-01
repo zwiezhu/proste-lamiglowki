@@ -77,3 +77,15 @@ body.quiet:not(.rules):not(.say) #rule,body.quiet:not(.say) #msg{position:absolu
 .cs .can .card:last-child,.cs .sel .card:last-child{box-shadow:0 0 0 4px var(--hot)}.cs .card:last-child{touch-action:none}.drag5 .card{box-shadow:0 6px 16px #0006}
 .card{width:54px;height:72px;border-radius:11px;background:#fff;color:#134726;display:grid;place-items:center;font-size:32px;font-weight:800;box-shadow:0 0 0 1px #13472633}
 .cs{display:flex;gap:9px;justify-content:center;min-height:210px;align-items:flex-start}.cs button{width:58px;display:grid;justify-items:center;border-radius:12px}.cs .card{margin-top:-40px;align-items:start;padding-top:1px;background:#d5e6da;font-size:27px}.cs .card:first-child{margin-top:0}.cs .card:last-child{background:#fff;font-size:32px;align-items:center;padding:0}.cs .slot5{width:54px;height:72px;border-radius:11px;background:#ffffff14}
+/* paski */
+body[data-g=paski]{--bg:#33406f;--deep:#1f2850;--hot:#ffd23f}
+.wz5{position:relative;box-sizing:content-box;margin:0 auto 14px;padding:7px;background:var(--deep);border-radius:14px;outline:3px solid #ffffff66}
+.wz5>div{position:relative;width:100%;height:100%}.wz5.yes{outline-color:var(--hot);animation:pop5 .3s var(--ease)}
+.pk{position:relative;margin:0 auto;max-width:100%}.pk .bd{position:absolute;left:50px;top:50px;right:0;bottom:0;touch-action:none}
+.pk .bd>b{position:absolute;border-radius:16%;background:#ffffff14}
+.stp{position:absolute;pointer-events:none}.stp.ro{left:0;right:0}.stp.co{top:0;bottom:0}.stp i{position:absolute;inset:5% 0;border-radius:10px;box-shadow:0 0 0 2.5px var(--deep)}.stp.co i{inset:0 5%}
+.pk .stp.ro{left:-12px}.pk .stp.co{top:-12px}.wz5 .stp i{border-radius:5px;box-shadow:0 0 0 1.5px var(--deep)}
+.pk em{position:absolute;pointer-events:none;display:grid;place-items:center}.pk em i{width:38%;height:38%;border-radius:50%;box-shadow:0 0 0 3px #fff,0 0 0 5px var(--deep)}
+.tab{position:absolute;padding:0;background:none;border:0;touch-action:none;-webkit-tap-highlight-color:transparent}.tab.ro{left:0;width:50px;height:var(--u)}.tab.co{top:0;height:50px;width:var(--u)}
+.tab i{position:absolute;display:grid;place-items:center;border-radius:12px}.tab.ro i{inset:5% 8px 5% 0}.tab.co i{inset:0 5% 8px}.tab svg{width:20px;height:20px}
+.tab.on.ro i{right:0;border-radius:12px 0 0 12px}.tab.on.co i{bottom:0;border-radius:12px 12px 0 0}.tab:active i{filter:brightness(1.12)}

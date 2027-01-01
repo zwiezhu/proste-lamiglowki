@@ -79,6 +79,18 @@
     cut(l, s) { const seen = new Set([s.at]), q = [s.at]; for (const p of q) for (const a of adj(l.w, l.h, p)) if (!seen.has(a) && (a === l.home || s.t[a] > 0)) { seen.add(a); if (a !== l.home) q.push(a); } return [l.home, ...s.fish].some(p => !seen.has(p)); },
     status: (l, s) => s.at === l.home ? 'won' : G.kra.cut(l, s) || !G.kra.moves(l, s).length ? 'lost' : 'play'
   };
+  // ---------- Paski ---------- level {w, h, c:[kolory wierszy, potem kolumn, null = nie ma paska], pre:[], sol:[]}. Ruch = numer paska, który kładzie się na wierzch.
+  const Paski = {
+    start: l => [...(l.pre || [])],
+    moves: (l, s) => l.c.map((_, i) => i).filter(i => l.c[i] != null && s[s.length - 1] !== i),
+    play: (l, s, i) => [...s.filter(x => x !== i), i],
+    // kolor każdego pola, patrząc z góry
+    view(l, s) { const o = []; for (let y = 0; y < l.h; y++) for (let x = 0; x < l.w; x++) { const r = s.indexOf(y), c = s.indexOf(l.h + x), t = Math.max(r, c); o.push(t < 0 ? null : l.c[s[t]]); } return o; },
+    goal(l) { return Paski.view(l, l.sol.reduce((s, m) => Paski.play(l, s, m), Paski.start(l))); },
+    wrong(l, s) { const a = Paski.view(l, s), b = Paski.goal(l); return a.map((_, i) => i).filter(i => a[i] !== b[i]); },
+    status: (l, s) => Paski.wrong(l, s).length ? 'play' : 'won'
+  };
+  G.paski = Paski;
   const api = { G, adj5: adj, D4: D };
   if (typeof module !== 'undefined') module.exports = api; else root.Engine5 = api;
 })(typeof self !== 'undefined' ? self : this);

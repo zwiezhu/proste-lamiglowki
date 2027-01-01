@@ -211,7 +211,7 @@ dialog .b{width:100%;color:#fff;margin-top:8px}dialog .b.main{color:#1b1b1b}
 <div class="links"><button id="help">Zasady</button><button id="res">Moje oceny i wyniki</button></div>
 </main>
 <dialog id="dlg"><h2>Oceny i wyniki</h2><pre id="sum"></pre><button class="b main" id="copy">Kopiuj</button><button class="b" id="close">Zamknij</button></dialog>
-<script src="engine.js"></script><script src="slownik.js"></script><script src="poziomy.js"></script><script src="engine2.js"></script><script src="poziomy2.js"></script><script src="engine3.js"></script><script src="slowa3.js"></script><script src="poziomy3.js"></script><script src="engine4.js"></script><script src="poziomy4.js"></script><script src="engine5.js"></script><script src="poziomy5.js"></script><script src="gry5.js"></script>
+<script src="engine.js"></script><script src="slownik.js"></script><script src="poziomy.js"></script><script src="engine2.js"></script><script src="poziomy2.js"></script><script src="engine3.js"></script><script src="slowa3.js"></script><script src="poziomy3.js"></script><script src="engine4.js"></script><script src="poziomy4.js"></script><script src="engine5.js"></script><script src="poziomy5.js"></script><script src="poziomy6.js"></script><script src="gry5.js"></script>
 <script>
 const {Kamyki:K,Strzalki:S,SHELF,VOW}=Engine,OK=Slownik.OK,$=i=>document.getElementById(i),KEY='lamiglowki';
 // trzy pierwsze poziomy Ramek uczą: weź kolor, zmień kolor, pomyśl o kolejności
@@ -221,13 +221,13 @@ Poziomy.pociagNauka=[{n:3,head:3,rock:[0,1,2,6,7,8],w:{4:1},z:{5:1},sol:[4,5]},{
 Poziomy.pociag=[...Poziomy.pociagNauka,...Poziomy.pociag,...Poziomy.pociagDalej];
 const {Uklad:U,Ogonek:O,Zamiana:ZA,Koszyk:KO,Kameleon:KA,Domino:DO}=Engine3,GR=Slowa3.GRUPY,{Sniezka:SN,Farby:FA,Zaby:ZB,adj:near4}=Engine4;
 const KW=KA; // ruch to jedno pole; dawne zapisy ze skokiem od razu do celu dają ten sam stan, bo po drodze były tylko puste pola
-const OLD=['sniezka','kamyki','samogloski','kolejka','zagiecie'];
+const OLD=['kameleon','sniezka','kamyki','samogloski','kolejka','zagiecie'];
 const INFO={
 sniezka:['Śnieżka (stara)','Tocz kulę palcem i zbierz cały śnieg. Każda zaspa powiększa ją o 1. Bramka przepuszcza kulę najwyżej tej wielkości, którą pokazuje.'],
 zaby:['Żaby','Zbierz wszystkie żaby w jeden stos. Jedna żaba skacze o 1 liść, stos z dwóch o 2, z trzech o 3. Trzeba trafić na inne żaby.'],
 farby:['Farby','Połącz dwie sąsiednie krople w kolor z zamówienia. Każda kropla musi się przydać.'],uklad:['Kamyki','Kładź kamienie na planszy. Trzy kolejne liczby w linii, na przykład 3 4 5 albo 5 4 3, znikają.'],
 koszyk:['Koszyk','Zaznacz palcem prostokąt. Jeśli są w nim co najmniej dwa owoce i wszystkie takie same, trafiają do koszyka. Zbierz wszystkie.'],
-kameleon:['Ramki','Prowadź kółko palcem. Pełne pole zmienia jego kolor. Pusta ramka wpuszcza tylko swój kolor. Wypełnij wszystkie.'],
+kameleon:['Ramki (stare)','Prowadź kółko palcem. Pełne pole zmienia jego kolor. Pusta ramka wpuszcza tylko swój kolor. Wypełnij wszystkie.'],
 domino:['Domino','Ułóż wszystkie słowa w łańcuch. Następne zaczyna się sylabą, na którą skończyło się poprzednie.'],
 kamyki:['Kamyki (stare)','Zbieraj trójki: trzy takie same liczby albo trzy kolejne w jednym kolorze. Półka ma 7 miejsc.'],
 strzalki:['Strzałki','Wyślij wszystkie strzałki poza planszę. Gdy jedna wyjeżdża, sąsiednie obracają się w prawo.'],
@@ -499,7 +499,7 @@ function home(){tick++;clearTimeout(g5);D.home=true;save();document.body.classLi
  stage.innerHTML='<p class="old" style="margin-top:0">Nowe</p>'+cards(NEW5,'')+'<p class="old">Poprzednie</p>'+cards(Object.keys(INFO).filter(g=>!OLD.includes(g)&&!NEW5.includes(g)),'')+'<p class="old">Wcześniejsze wersje</p>'+cards(OLD,'small');stage.firstElementChild.parentNode.querySelectorAll('button').forEach(b=>b.onclick=()=>{D.g=b.dataset.g;D.home=false;open()})}
 $('back').onclick=home;$('help').onclick=()=>document.body.classList.toggle('rules');
 
-function draw(){document.body.dataset.g=D.g;document.body.classList.toggle('quiet',QUIET.includes(D.g));document.body.classList.toggle('say',['schodki','czekolada'].includes(D.g)&&lvl()<3);$('help').hidden=!QUIET.includes(D.g);for(const i of ['back','prev','next','lv','undo','again'])$(i).hidden=false;
+function draw(){document.body.dataset.g=D.g;document.body.classList.toggle('quiet',QUIET.includes(D.g));document.body.classList.toggle('say',['schodki','czekolada','paski'].includes(D.g)&&lvl()<3);$('help').hidden=!QUIET.includes(D.g);for(const i of ['back','prev','next','lv','undo','again'])$(i).hidden=false;
  $('name').textContent=INFO[D.g][0];$('rule').textContent=INFO[D.g][1];$('rule').hidden=!QUIET.includes(D.g)&&lvl()>2&&!!D.done[D.g+0];$('lv').textContent=`${lvl()+1} / ${Poziomy[D.g].length}`;$('prev').disabled=!lvl();$('next').disabled=lvl()===Poziomy[D.g].length-1;
  const st={kamyki:drawK,strzalki:drawS,samogloski:drawW,kolejka:drawQ,pociag:drawT,zagiecie:drawF,zagnij:drawF,uklad:drawU,ogonek:drawO,zamiana:drawZ,koszyk:drawB,kameleon:drawC,domino:drawD,sniezka:drawN,zaby:drawJ,farby:drawP,...Object.fromEntries(NEW5.map(g=>[g,Gry5[g].draw]))}[D.g]();if(Gry5[D.g]||['zagnij','pociag','kameleon'].includes(D.g))guide5(st);$('undo').disabled=$('again').disabled=!mv().length;$('undo').classList.toggle('pulse',(QUIET.includes(D.g)||D.g==='kameleon')&&st==='lost');return st}
 function after(wait){save();const me=++tick,g=id(),st=draw();if(st==='won'){D.done[g]=1;save();setTimeout(()=>{if(me===tick&&g===id()&&!D.home)win()},wait??(D.g==='kamyki'?450:350))}}
