@@ -34,10 +34,10 @@ body.quiet:not(.rules):not(.say) #rule,body.quiet:not(.say) #msg{position:absolu
 .tray{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;min-height:58px;margin-top:16px}
 .die{display:grid;width:56px;height:56px;border-radius:22%;background:#fff;touch-action:none}.die svg{width:100%;height:100%}.die.sel{box-shadow:0 0 0 5px var(--hot)}
 /* czekolada */
-.choc{position:relative;margin:auto;width:100%;touch-action:none}.choc .p{position:absolute;padding:3px;transition:none}.choc .in{width:100%;height:100%;border-radius:9px;background:#4a2618;display:grid;gap:2px;padding:4px;box-shadow:0 4px 0 #2c140b}
-.choc .ok{opacity:.2}.choc .ok .in{box-shadow:none}.choc .bad .in{background:#e4412f;box-shadow:0 4px 0 #8f1c10;animation:sh .26s}
-.choc i{border-radius:6px;background:#7d4630;box-shadow:inset 0 0 0 3px #8f5439;display:grid;place-items:center}.choc svg{width:76%}
-.kids{display:flex;gap:5px;justify-content:center;margin:16px auto 0;width:100%;max-width:400px}.kid{display:grid;justify-items:center;gap:4px;min-width:0}.kid>svg{width:34px;height:34px}.kid .slot{display:grid;place-items:center;border:2px dashed #ffffff8c;border-radius:10px}.bit{display:grid;gap:1px;padding:1px;border-radius:5px;position:relative;background:#4a2618}.bit i{background:#7d4630;border-radius:2px;display:grid;place-items:center}.bit svg{width:80%;display:block}.kid .slot:has(.bit){border:2px solid var(--hot);background:#ffd23f40}
+.choc{position:relative;margin:auto;width:100%;touch-action:none}.choc .p{position:absolute;padding:3px;transition:none}.choc .in{width:100%;height:100%;border-radius:14px;background:#6f2439;display:grid;gap:3px;padding:4px}
+.choc .ok{opacity:.2}.choc .bad .in{background:#ff4a36;animation:sh .26s}
+.choc i{border-radius:20%;background:#f0adc0;display:grid;place-items:center}.choc svg{width:62%}
+.kids{display:flex;gap:5px;justify-content:center;margin:16px auto 0;width:100%;max-width:400px}.kid{display:grid;justify-items:center;gap:4px;min-width:0}.kid .slot{display:grid;place-items:center;border:2px dashed #ffffff8c;border-radius:10px}.bit{display:grid;gap:1px;padding:1px;border-radius:5px;position:relative;background:#6f2439}.bit i{background:#f0adc0;border-radius:2px;display:grid;place-items:center}.bit svg{width:80%;display:block}.kid .slot:has(.bit){border:2px solid var(--hot);background:#ffd23f40}
 .want5{display:grid;gap:2px;font-weight:800;line-height:1}.want5 span{display:flex;align-items:center;justify-content:center;gap:2px}.want5 svg{width:.95em;height:.95em;flex:none}
 .choc .tip5{position:absolute;border-radius:3px;background:var(--hot);pointer-events:none;z-index:3;animation:tipl5 1.1s ease-in-out infinite}@keyframes tipl5{50%{opacity:.55}}
 .choc .cut{position:absolute;background:var(--hot);border-radius:4px;pointer-events:none;z-index:4}
