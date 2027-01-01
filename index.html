@@ -95,7 +95,7 @@ h1{font-size:22px;line-height:1.1;font-weight:800;margin:0;flex:1}
 .tb>*{position:absolute;pointer-events:none}.tb svg{width:100%;height:100%;display:block}
 .tb .dot{border-radius:16%;background:#ffffff1c}.tb .hole{background:#0d2a1b}.tb .open{background:#ffffff38;box-shadow:inset 0 0 0 3px #fff}
 .tb .seg{transition:left .08s linear,top .08s linear}
-.tb .shake{animation:sh .26s}
+.tb .gone{opacity:.3}.tb .seg svg,.tb .fx svg{overflow:visible}.tb.row{background:none;overflow:visible}.tb.row .hole{display:none}.tb .shake{animation:sh .26s}
 /* zagięcie */
 .goal{display:flex;gap:10px;align-items:center;justify-content:center;font-weight:700;margin:0}
 .goal span{display:grid;gap:2px;background:#fff;padding:2px;border-radius:4px}.goal i{width:12px;height:12px;background:#b9b1e6}
@@ -214,7 +214,9 @@ dialog .b{width:100%;color:#fff;margin-top:8px}dialog .b.main{color:#1b1b1b}
 <script src="engine.js"></script><script src="slownik.js"></script><script src="poziomy.js"></script><script src="engine2.js"></script><script src="poziomy2.js"></script><script src="engine3.js"></script><script src="slowa3.js"></script><script src="poziomy3.js"></script><script src="engine4.js"></script><script src="poziomy4.js"></script><script src="engine5.js"></script><script src="poziomy5.js"></script><script src="gry5.js"></script>
 <script>
 const {Kamyki:K,Strzalki:S,SHELF,VOW}=Engine,OK=Slownik.OK,$=i=>document.getElementById(i),KEY='lamiglowki';
-Poziomy.pociag=[...Poziomy.pociag,...Poziomy.pociagDalej];
+// trzy pierwsze poziomy Łańcucha uczą: odłóż jeden, odłóż dwa od końca, wybierz kolejność
+Poziomy.pociagNauka=[{n:3,head:3,rock:[0,1,2,6,7,8],w:{4:0},z:{5:0},sol:[4,5]},{n:5,head:10,rock:[0,1,2,3,4,5,6,7,8,9,15,16,17,18,19,20,21,22,23,24],w:{11:0,12:1},z:{13:1,14:0},sol:[11,12,13,14]},{n:4,head:10,rock:[4,8,12,13,14,15],w:{11:1,6:0},z:{1:0,0:1},sol:[11,7,6,5,1,0]}];
+Poziomy.pociag=[...Poziomy.pociagNauka,...Poziomy.pociag,...Poziomy.pociagDalej];
 const {Uklad:U,Ogonek:O,Zamiana:ZA,Koszyk:KO,Kameleon:KA,Domino:DO}=Engine3,GR=Slowa3.GRUPY,{Sniezka:SN,Farby:FA,Zaby:ZB,adj:near4}=Engine4;
 const KW={start:KA.start,status:KA.status,path:(l,s,p)=>KA.goals(l,s).find(g=>g[g.length-1]===p),play:(l,s,p)=>KW.path(l,s,p).reduce((x,q)=>KA.play(l,x,q),s)};
 const OLD=['sniezka','kamyki','samogloski','kolejka','zagiecie'];
@@ -231,7 +233,7 @@ zamiana:['Samogłoski','Zamieniaj samogłoski miejscami, aż wszystkie słowa b�
 samogloski:['Samogłoski (stare)','Wstaw samogłoski z woreczka tak, żeby powstały same rzeczowniki. Wszystkie muszą się przydać.'],
 ogonek:['Kolejka','Stukaj takie same postacie stojące obok siebie. Wychodzą razem, a kolejka się zsuwa. Nikt nie może zostać.'],
 kolejka:['Kolejka (stare)','Zbierz w każdej kolejce takie same postacie. Wychodzi się z przodu, u góry, a dołącza na koniec, za takiego samego albo do pustej.'],
-pociag:['Łańcuch','Przesuwaj białe kółko palcem. Zbierz kształty i odłóż każdy w takie samo puste miejsce. Odłożysz tylko ten z samego końca.'],
+pociag:['Łańcuch','Ciągnij białe kółko palcem. Zebrany kształt dołącza na koniec. W puste miejsce trafia zawsze ostatni, ten z białą obwódką.'],
 zagnij:['Zagięcie','Złóż kartkę do 2 × 2. Dotknij linii, żeby zagiąć. Znak może trafić na taki sam znak albo puste pole.'],
 zagiecie:['Zagięcie (stare)','Złóż kartkę do podanego rozmiaru. Na znak może trafić tylko taki sam znak albo puste pole.']};
 const {Kolejka:Q,Pociag:P,Zagiecie:Z,CAP}=Engine2,RULES={kamyki:K,strzalki:S,kolejka:Q,pociag:P,zagiecie:Z,zagnij:Z,uklad:U,koszyk:KO,kameleon:KW,domino:DO,sniezka:SN,zaby:ZB,farby:FA},COL={sniezka:'#2f6a99',zaby:'#0a6a4f',farby:'#a02a5c',koszyk:'#a34a12',kameleon:'#55661b',domino:'#3c4656',uklad:'#1d3f8f',zamiana:'#0d5f69',ogonek:'#6d2f63',zagnij:'#46399a',kamyki:'#1d3f8f',strzalki:'#b23a2a',samogloski:'#0d5f69',kolejka:'#6d2f63',pociag:'#2d6340',zagiecie:'#46399a'};
@@ -251,6 +253,8 @@ if(!D.r52){for(const o of ['mv','done'])for(const k in D[o])if(/^(portmonetka|cz
 if(!D.sch2){for(const o of ['mv','done']){const n={};for(const k in D[o]||{}){const m=/^schodki(\d+)$/.exec(k);n[m?'schodki'+(+m[1]+2):k]=D[o][k]}D[o]=n}if(D.lv.schodki!=null)D.lv.schodki=0;D.sch2=1}
 // Czekolada dostała poziom nauki na drugim miejscu, więc dalsze numery przesuwają się o jeden
 if(!D.cz2){for(const o of ['mv','done']){const n={};for(const k in D[o]||{}){const m=/^czekolada(\d+)$/.exec(k);n[m&&+m[1]?'czekolada'+(+m[1]+1):k]=D[o][k]}D[o]=n}if(D.lv.czekolada!=null)D.lv.czekolada=0;D.cz2=1}
+// Łańcuch dostał trzy poziomy nauki na początku
+if(!D.ln3){for(const o of ['mv','done']){const n={};for(const k in D[o]||{}){const m=/^pociag(\d+)$/.exec(k);n[m?'pociag'+(+m[1]+3):k]=D[o][k]}D[o]=n}if(D.lv.pociag!=null)D.lv.pociag=0;D.ln3=1}
 if(!INFO[D.g])D.home=true; // gra usunięta z zestawu
 if(!INFO[D.g])D.g='kamyki';if(D.home==null)D.home=true;
 if(!D.zab3){for(const o of ['mv','done']){const n={};for(const k in D[o]||{}){const m=/^zaby(\d+)$/.exec(k);n[m?'zaby'+(+m[1]+3):k]=D[o][k]}D[o]=n}if(D.lv.zaby!=null)D.lv.zaby=0;D.zab3=1}
@@ -318,22 +322,29 @@ function drawQ(){const l=L(),{s,st}=replay();msg(st==='lost'?'Nikt już nie moż
 
 // Łańcuch (w kodzie pociag): białe kółko ciągnie kształty i odkłada ostatni w puste miejsce o tym samym kształcie
 const TC=['#ffd23f','#ff8a70','#7fc8ff'],tsym=(c,t)=>`<g transform="translate(20 ${t}) scale(1.15) translate(-6 -6)" fill="#17231b">${SH[c]}</g>`,TS=['<circle cx="20" cy="20" r="14"/>','<path d="M20 7l15 26H5z"/>','<rect x="7" y="7" width="26" height="26" rx="3"/>'],
-wag=c=>`<svg viewBox="0 0 40 40"><g fill="${TC[c]}" stroke="${TC[c]}" stroke-width="5" stroke-linejoin="round">${TS[c]}</g></svg>`,
+wag=(c,end)=>`<svg viewBox="0 0 40 40">${end?`<g fill="none" stroke="#fff" stroke-width="13" stroke-linejoin="round">${TS[c]}</g>`:''}<g fill="${TC[c]}" stroke="${TC[c]}" stroke-width="5" stroke-linejoin="round">${TS[c]}</g></svg>`,
 house=(c,on)=>`<svg viewBox="0 0 40 40"><g fill="${on?TC[c]+'40':'#0d2a1b'}" stroke="${TC[c]}" stroke-width="3.2" stroke-linejoin="round" ${on?'':'stroke-dasharray="5 4"'}>${TS[c]}</g></svg>`,
 loco='<svg viewBox="0 0 40 40"><circle cx="20" cy="20" r="16" fill="#fff" stroke="#17231b" stroke-width="2.5"/></svg>';
-let drag=false;
+let drag=false,fxT=null; // fxT: co się stało w ostatnim ruchu, żeby pokazać drogę kształtu
+const handT=(l,s)=>{const b=stage.querySelector('.tb'),[x,y]=mid5(b),u=b.offsetWidth/l.n,at=p=>[x-b.offsetWidth/2+(p%l.n+.5)*u,y-b.offsetHeight/2+((p/l.n|0)+.5)*u],i=mv().length,d=l.sol[i]-s.body[0];let k=i;while(l.sol[k+1]-l.sol[k]===d)k++;return[at(s.body[0]),at(l.sol[k])]};
 function drawT(){const l=L(),{s,st}=replay(),u=100/l.n,at=(p,x=0)=>`left:${p%l.n*u+x}%;top:${(p/l.n|0)*u+x}%;width:${u-2*x}%;height:${u-2*x}%`;msg(st==='lost'?'Nie ma już ruchu. Cofnij kilka kroków.':'');
- let b=stage.querySelector('.tb');if(!b||b.dataset.k!==id()){stage.innerHTML='<div class="tb" role="img" aria-label="Plansza z łańcuchem kształtów. Steruj palcem albo strzałkami na klawiaturze." tabindex="0"></div>';b=stage.firstChild;b.dataset.k=id();
+ let b=stage.querySelector('.tb');if(!b||b.dataset.k!==id()){stage.innerHTML='<div class="tb" role="img" aria-label="Plansza z łańcuchem kształtów. Steruj palcem albo strzałkami na klawiaturze." tabindex="0"></div>';b=stage.firstChild;b.dataset.k=id();if(lvl()<2)b.classList.add('row');
   const cell=e=>{const r=b.getBoundingClientRect(),x=Math.floor((e.clientX-r.left)/r.width*l.n),y=Math.floor((e.clientY-r.top)/r.height*l.n);return x<0||y<0||x>=l.n||y>=l.n?-1:y*l.n+x};
   const toward=(t,moved)=>{for(let g=0;g<l.n&&t>=0;g++){const {s,st}=replay(),h=s.body[0];if(st!=='play'||h===t)return;const dx=t%l.n-h%l.n,dy=(t/l.n|0)-(h/l.n|0);if(dx&&dy&&!moved)return;const p=Math.abs(dx)>=Math.abs(dy)?h+Math.sign(dx):h+Math.sign(dy)*l.n;
-    if(!P.can(l,s,p)){if(moved&&s.cars.length&&p===s.body[1]&&mv().length){mv().pop();save();draw();continue}if(s.z[p]!=null&&!moved)msg('Tu pasuje tylko taki sam kształt z samego końca.');return}step(p)}};
-  const step=p=>{mv().push(p);after(350)};
+    if(!P.can(l,s,p)){if(moved&&s.cars.length&&p===s.body[1]&&mv().length){mv().pop();save();draw();continue}no(p);return}step(p)}};
+  // zły kształt na końcu: drży koniec łańcucha, bo to on tu nie pasuje
+  const no=p=>{const {s}=replay();if(s.z[p]==null)return;msg(s.cars.length?'Ostatni kształt tu nie pasuje.':'Najpierw zbierz taki sam kształt.');const e=s.cars.length&&b.querySelectorAll('.seg')[s.body.length-1]?.firstChild;if(e&&!e.classList.contains('shake')){e.classList.add('shake');setTimeout(()=>e.classList.remove('shake'),300)}};
+  const step=p=>{const {s}=replay();fxT=s.w[p]!=null?{take:p}:s.z[p]!=null?{drop:p,c:s.cars.at(-1),way:s.body.slice().reverse()}:null;mv().push(p);after(fxT?.drop!=null?(lvl()<3?1100:700):350)};
   b.onpointerdown=e=>{drag=true;try{b.setPointerCapture(e.pointerId)}catch(_){}toward(cell(e),false)};b.onpointermove=e=>{if(drag)toward(cell(e),true)};b.onpointerup=b.onpointercancel=()=>{drag=false};
-  b.onkeydown=e=>{const d={ArrowUp:-l.n,ArrowDown:l.n,ArrowLeft:-1,ArrowRight:1}[e.key];if(!d)return;e.preventDefault();const {s}=replay();if(P.can(l,s,s.body[0]+d))step(s.body[0]+d)}}
- const segs=[...b.querySelectorAll('.seg')];b.querySelectorAll(':scope>:not(.seg)').forEach(e=>e.remove());
- let h='';for(let p=0;p<l.n*l.n;p++)h+=`<div class="dot ${l.rock.includes(p)?'hole':st==='play'&&s.cars.length&&s.z[p]===s.cars.at(-1)?'open':''}" style="${at(p,.6)}"></div>`;for(const p in s.z)h+=`<div style="${at(+p,2.4)}">${house(s.z[p],s.z[p]===s.cars.at(-1))}</div>`;for(const p in s.w)h+=`<div style="${at(+p,2.4)}">${wag(s.w[p])}</div>`;
+  b.onkeydown=e=>{const d={ArrowUp:-l.n,ArrowDown:l.n,ArrowLeft:-1,ArrowRight:1}[e.key];if(!d)return;e.preventDefault();const {s}=replay();P.can(l,s,s.body[0]+d)?step(s.body[0]+d):no(s.body[0]+d)}}
+ const segs=[...b.querySelectorAll('.seg')];b.querySelectorAll(':scope>:not(.seg):not(.fx)').forEach(e=>e.remove());
+ let h='';for(let p=0;p<l.n*l.n;p++)h+=`<div class="dot ${l.rock.includes(p)?'hole':st==='play'&&s.cars.length&&s.z[p]===s.cars.at(-1)?'open':''}" style="${at(p,.6)}"></div>`;for(const p in l.z)if(s.z[p]==null)h+=`<div class="gone" style="${at(+p,2.4)}">${wag(l.z[p])}</div>`;for(const p in s.z)h+=`<div style="${at(+p,2.4)}">${house(s.z[p],s.z[p]===s.cars.at(-1))}</div>`;for(const p in s.w)h+=`<div style="${at(+p,2.4)}">${wag(s.w[p])}</div>`;
  h+=`<svg viewBox="0 0 ${l.n} ${l.n}" style="inset:0"><polyline points="${s.body.map(p=>(p%l.n+.5)+','+((p/l.n|0)+.5)).join(' ')}" fill="none" stroke="#fff" stroke-width=".16" stroke-linecap="round" stroke-linejoin="round"/></svg>`;b.insertAdjacentHTML('afterbegin',h);
- s.body.forEach((p,i)=>{let e=segs[i];if(!e){e=document.createElement('div');e.className='seg';b.append(e)}e.style.cssText=at(p,i?2.4:1)+`;z-index:${i?2:3}`;const k=i?'w'+s.cars[i-1]:'l';if(e.dataset.k!==k){e.dataset.k=k;e.innerHTML=i?wag(s.cars[i-1]):loco}});segs.slice(s.body.length).forEach(e=>e.remove());return st}
+ s.body.forEach((p,i)=>{let e=segs[i];if(!e){e=document.createElement('div');e.className='seg';b.append(e)}e.style.cssText=at(p,i?2.4:1)+`;z-index:${i?2:3}`;const end=i===s.body.length-1,k=i?'w'+s.cars[i-1]+(end?'e':''):'l';if(e.dataset.k!==k){e.dataset.k=k;e.innerHTML=i?wag(s.cars[i-1],end):loco}});segs.slice(s.body.length).forEach(e=>e.remove());
+ // zebrany kształt przechodzi pod łańcuchem na koniec, a odkładany idzie z końca w puste miejsce
+ if(fxT&&!matchMedia('(prefers-reduced-motion:reduce)').matches){const f=fxT,slow=lvl()<3,pt=p=>({left:p%l.n*u+2.4+'%',top:(p/l.n|0)*u+2.4+'%'});// droga liczona względem końca łańcucha, więc zgadza się też wtedy, gdy kółko od razu jedzie dalej
+  const px=b.offsetWidth/l.n,z=s.body.at(-1);if(f.take!=null)b.querySelectorAll('.seg')[s.body.length-1].animate(s.body.map(p=>({transform:`translate(${(p%l.n-z%l.n)*px}px,${((p/l.n|0)-(z/l.n|0))*px}px)`})),{duration:slow?550:220,easing:'ease-in-out'});
+  else{const e=document.createElement('div');e.className='fx';e.style.cssText=at(f.drop,2.4)+';z-index:5';e.innerHTML=wag(f.c,true);b.append(e);e.animate([...f.way,f.drop].map(pt),{duration:slow?700:380,easing:'ease-in-out'}).onfinish=()=>e.animate([{transform:'none',opacity:1},{transform:'scale(.4)',opacity:0}],{duration:slow?300:200,easing:'ease-in'}).onfinish=()=>e.remove()}}fxT=null;return st}
 
 // zagięcie
 const FC=['','#1746c9','#c22a17','#17181c','#0b7a43'],FS=['',...SH],sym=c=>c?`<svg viewBox="0 0 12 12" fill="${FC[c]}">${FS[c]}</svg>`:'',TRI='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h13M12 5l7 7-7 7"/></svg>',FN={L:'lewy',P:'prawy',G:'górny',D:'dolny'};let busy=false;
@@ -471,9 +482,9 @@ $('back').onclick=home;$('help').onclick=()=>document.body.classList.toggle('rul
 
 function draw(){document.body.dataset.g=D.g;document.body.classList.toggle('quiet',QUIET.includes(D.g));document.body.classList.toggle('say',['schodki','czekolada'].includes(D.g)&&lvl()<3);$('help').hidden=!QUIET.includes(D.g);for(const i of ['back','prev','next','lv','undo','again'])$(i).hidden=false;
  $('name').textContent=INFO[D.g][0];$('rule').textContent=INFO[D.g][1];$('rule').hidden=!QUIET.includes(D.g)&&lvl()>2&&!!D.done[D.g+0];$('lv').textContent=`${lvl()+1} / ${Poziomy[D.g].length}`;$('prev').disabled=!lvl();$('next').disabled=lvl()===Poziomy[D.g].length-1;
- const st={kamyki:drawK,strzalki:drawS,samogloski:drawW,kolejka:drawQ,pociag:drawT,zagiecie:drawF,zagnij:drawF,uklad:drawU,ogonek:drawO,zamiana:drawZ,koszyk:drawB,kameleon:drawC,domino:drawD,sniezka:drawN,zaby:drawJ,farby:drawP,...Object.fromEntries(NEW5.map(g=>[g,Gry5[g].draw]))}[D.g]();if(Gry5[D.g]||D.g==='zagnij')guide5(st);$('undo').disabled=$('again').disabled=!mv().length;$('undo').classList.toggle('pulse',QUIET.includes(D.g)&&st==='lost');return st}
+ const st={kamyki:drawK,strzalki:drawS,samogloski:drawW,kolejka:drawQ,pociag:drawT,zagiecie:drawF,zagnij:drawF,uklad:drawU,ogonek:drawO,zamiana:drawZ,koszyk:drawB,kameleon:drawC,domino:drawD,sniezka:drawN,zaby:drawJ,farby:drawP,...Object.fromEntries(NEW5.map(g=>[g,Gry5[g].draw]))}[D.g]();if(Gry5[D.g]||['zagnij','pociag'].includes(D.g))guide5(st);$('undo').disabled=$('again').disabled=!mv().length;$('undo').classList.toggle('pulse',QUIET.includes(D.g)&&st==='lost');return st}
 function after(wait){save();const me=++tick,g=id(),st=draw();if(st==='won'){D.done[g]=1;save();setTimeout(()=>{if(me===tick&&g===id()&&!D.home)win()},wait??(D.g==='kamyki'?450:350))}}
-function win(){if(D.g==='zaby'&&lvl()<LEARN||['schodki','czekolada'].includes(D.g)&&lvl()<2){go(1);return}ghost=null;const last=lvl()===Poziomy[D.g].length-1;msg('');
+function win(){if(D.g==='zaby'&&lvl()<LEARN||lvl()<(TEACH5[D.g]||0)){go(1);return}ghost=null;const last=lvl()===Poziomy[D.g].length-1;msg('');
  stage.innerHTML=`<div id="end"><h2>${last?'Wszystkie poziomy za tobą':'Poziom '+(lvl()+1)+' gotowy'}</h2>${last?'':'<button class="b main" id="go">Następny poziom</button>'}<p style="margin:8px 0 0">Jak się gra w ${INFO[D.g][0]}?</p><div class="rate">${RATE.map((t,i)=>`<button data-r="${i}" aria-pressed="${D.rate[D.g]===i}">${t}</button>`).join('')}</div></div>`;
  if(!last)$('go').onclick=()=>go(1);stage.querySelectorAll('.rate button').forEach(b=>b.onclick=()=>{D.rate[D.g]=+b.dataset.r;save();stage.querySelectorAll('.rate button').forEach(x=>x.setAttribute('aria-pressed',x===b))})}
 function go(d){D.lv[D.g]=lvl()+d;if(D.done[id()])D.mv[id()]=[];open()}

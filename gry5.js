@@ -6,9 +6,9 @@ const push5=(m,w)=>{s5=null;mv().push(m);after(w??650)};
 const mid5=e=>{const a=stage.getBoundingClientRect(),r=e.getBoundingClientRect();return[r.left-a.left+r.width/2,r.top-a.top+r.height/2]};
 // dłoń pokazuje następny ruch z rozwiązania: na 1. poziomie od razu, na 2. dopiero po chwili bezczynności
 let g5=0;
-const TEACH5={schodki:2,czekolada:2}; // gry, w których dwa pierwsze poziomy tylko uczą
+const TEACH5={schodki:2,czekolada:2,pociag:2}; // gry, w których dwa pierwsze poziomy tylko uczą
 function guide5(st){clearTimeout(g5);stage.querySelector('.finger')?.remove();const l=L(),i=mv().length;if(st!=='play'||lvl()>(TEACH5[D.g]||1)||!l.sol||JSON.stringify(l.sol.slice(0,i))!==JSON.stringify(mv()))return;const k=id(),n=i,me=tick;
- g5=setTimeout(()=>{if(k!==id()||D.home||mv().length!==n||me!==tick)return;const pts=(Gry5[D.g]?.hand||handF)(l,replay().s,l.sol[i]);if(!pts)return;const f=document.createElement('div');f.className='finger';f.innerHTML=palm;stage.append(f);const at=([x,y],z=1)=>`translate(${x-18}px,${y-4}px) scale(${z})`,a=pts[0],b=pts[pts.length-1];f.style.transform=at(a);
+ g5=setTimeout(()=>{if(k!==id()||D.home||mv().length!==n||me!==tick)return;const pts=(Gry5[D.g]?.hand||(D.g==='pociag'?handT:handF))(l,replay().s,l.sol[i]);if(!pts)return;const f=document.createElement('div');f.className='finger';f.innerHTML=palm;stage.append(f);const at=([x,y],z=1)=>`translate(${x-18}px,${y-4}px) scale(${z})`,a=pts[0],b=pts[pts.length-1];f.style.transform=at(a);
   if(matchMedia('(prefers-reduced-motion:reduce)').matches)return;f.animate(pts.length>1?[{transform:at(a),opacity:0},{transform:at(a),opacity:1,offset:.15},{transform:at(a,.85),offset:.28},{transform:at(b,.85),offset:.7},{transform:at(b),offset:.8},{transform:at(b),opacity:0}]:[{transform:at(a)},{transform:at(a,.8),offset:.3},{transform:at(a),offset:.5},{transform:at(a)}],{duration:pts.length>1?2200:1300,iterations:Infinity,easing:'ease-in-out'})},lvl()>=(TEACH5[D.g]||1)?2600:500)}
 // wspólny wybór linii (Czekolada, Zagięcie): najbliższa, a przy skrzyżowaniu ta, wzdłuż której sunie palec
 let from5=[0,0];
