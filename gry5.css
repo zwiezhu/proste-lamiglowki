@@ -48,7 +48,7 @@ body.quiet:not(.rules):not(.say) #rule,body.quiet:not(.say) #msg{position:absolu
 .sts span{height:30px;border-radius:8px;background:#ffffff33;display:grid;place-items:center;font-weight:800;font-size:18px}.sts span:first-child{height:48px;background:#fff;color:#541d1d;font-size:27px}
 /* pszczoła */
 .fl{position:relative;margin:auto;width:100%;max-width:400px;background:var(--deep);border-radius:20px;overflow:hidden}.fl button{position:absolute;padding:0;border-radius:24%}.fl svg{display:block;width:100%;height:100%}.fl .way{position:absolute;inset:0;pointer-events:none}
-.fl .to{box-shadow:0 0 0 4px var(--hot);background:#ffe06633}.fl .bee{position:absolute;pointer-events:none;z-index:4}
+.fl .cell{position:absolute;border-radius:18%;background:#ffffff12}.fl .lane{background:#ffe06680;cursor:pointer}.fl .to{box-shadow:0 0 0 4px var(--hot);background:#ffe06633}.fl .bee{position:absolute;pointer-events:none;z-index:4}
 /* matrioszki */
 .mt{position:relative;margin:auto;width:100%;max-width:400px;aspect-ratio:1;background:var(--deep);border-radius:20px;touch-action:none}.mt .g{position:absolute;border-radius:16%;background:#ffffff12}
 .mt .d{position:absolute;pointer-events:none}.mt .d svg{display:block;width:100%;height:100%}.mt .to{background:var(--hot);animation:tip2 .8s infinite}
