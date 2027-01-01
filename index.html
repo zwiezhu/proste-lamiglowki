@@ -249,6 +249,8 @@ try{Object.assign(D,JSON.parse(localStorage.getItem(KEY)||'{}'))}catch(e){}
 if(!D.r52){for(const o of ['mv','done'])for(const k in D[o])if(/^(portmonetka|czekolada)\d/.test(k))delete D[o][k];for(const o of ['lv','undo','again'])for(const g of ['portmonetka','czekolada'])if(D[o])delete D[o][g];D.r52=1}
 // Schodki dostały dwa poziomy nauki na początku, więc stare numery przesuwają się o dwa
 if(!D.sch2){for(const o of ['mv','done']){const n={};for(const k in D[o]||{}){const m=/^schodki(\d+)$/.exec(k);n[m?'schodki'+(+m[1]+2):k]=D[o][k]}D[o]=n}if(D.lv.schodki!=null)D.lv.schodki=0;D.sch2=1}
+// Czekolada dostała poziom nauki na drugim miejscu, więc dalsze numery przesuwają się o jeden
+if(!D.cz2){for(const o of ['mv','done']){const n={};for(const k in D[o]||{}){const m=/^czekolada(\d+)$/.exec(k);n[m&&+m[1]?'czekolada'+(+m[1]+1):k]=D[o][k]}D[o]=n}if(D.lv.czekolada!=null)D.lv.czekolada=0;D.cz2=1}
 if(!INFO[D.g])D.home=true; // gra usunięta z zestawu
 if(!INFO[D.g])D.g='kamyki';if(D.home==null)D.home=true;
 if(!D.zab3){for(const o of ['mv','done']){const n={};for(const k in D[o]||{}){const m=/^zaby(\d+)$/.exec(k);n[m?'zaby'+(+m[1]+3):k]=D[o][k]}D[o]=n}if(D.lv.zaby!=null)D.lv.zaby=0;D.zab3=1}
@@ -468,11 +470,11 @@ function home(){tick++;clearTimeout(g5);D.home=true;save();document.body.classLi
  stage.innerHTML='<p class="old" style="margin-top:0">Nowe</p>'+cards(NEW5,'')+'<p class="old">Poprzednie</p>'+cards(Object.keys(INFO).filter(g=>!OLD.includes(g)&&!NEW5.includes(g)),'')+'<p class="old">Wcześniejsze wersje</p>'+cards(OLD,'small');stage.firstElementChild.parentNode.querySelectorAll('button').forEach(b=>b.onclick=()=>{D.g=b.dataset.g;D.home=false;open()})}
 $('back').onclick=home;$('help').onclick=()=>document.body.classList.toggle('rules');
 
-function draw(){document.body.dataset.g=D.g;document.body.classList.toggle('quiet',QUIET.includes(D.g));document.body.classList.toggle('say',D.g==='schodki'&&lvl()<3);$('help').hidden=!QUIET.includes(D.g);for(const i of ['back','prev','next','lv','undo','again'])$(i).hidden=false;
+function draw(){document.body.dataset.g=D.g;document.body.classList.toggle('quiet',QUIET.includes(D.g));document.body.classList.toggle('say',['schodki','czekolada'].includes(D.g)&&lvl()<3);$('help').hidden=!QUIET.includes(D.g);for(const i of ['back','prev','next','lv','undo','again'])$(i).hidden=false;
  $('name').textContent=INFO[D.g][0];$('rule').textContent=INFO[D.g][1];$('rule').hidden=!QUIET.includes(D.g)&&lvl()>2&&!!D.done[D.g+0];$('lv').textContent=`${lvl()+1} / ${Poziomy[D.g].length}`;$('prev').disabled=!lvl();$('next').disabled=lvl()===Poziomy[D.g].length-1;
  const st={kamyki:drawK,strzalki:drawS,samogloski:drawW,kolejka:drawQ,pociag:drawT,zagiecie:drawF,zagnij:drawF,uklad:drawU,ogonek:drawO,zamiana:drawZ,koszyk:drawB,kameleon:drawC,domino:drawD,sniezka:drawN,zaby:drawJ,farby:drawP,...Object.fromEntries(NEW5.map(g=>[g,Gry5[g].draw]))}[D.g]();if(Gry5[D.g]||D.g==='zagnij')guide5(st);$('undo').disabled=$('again').disabled=!mv().length;$('undo').classList.toggle('pulse',QUIET.includes(D.g)&&st==='lost');return st}
 function after(wait){save();const me=++tick,g=id(),st=draw();if(st==='won'){D.done[g]=1;save();setTimeout(()=>{if(me===tick&&g===id()&&!D.home)win()},wait??(D.g==='kamyki'?450:350))}}
-function win(){if(D.g==='zaby'&&lvl()<LEARN||D.g==='schodki'&&lvl()<2){go(1);return}ghost=null;const last=lvl()===Poziomy[D.g].length-1;msg('');
+function win(){if(D.g==='zaby'&&lvl()<LEARN||['schodki','czekolada'].includes(D.g)&&lvl()<2){go(1);return}ghost=null;const last=lvl()===Poziomy[D.g].length-1;msg('');
  stage.innerHTML=`<div id="end"><h2>${last?'Wszystkie poziomy za tobą':'Poziom '+(lvl()+1)+' gotowy'}</h2>${last?'':'<button class="b main" id="go">Następny poziom</button>'}<p style="margin:8px 0 0">Jak się gra w ${INFO[D.g][0]}?</p><div class="rate">${RATE.map((t,i)=>`<button data-r="${i}" aria-pressed="${D.rate[D.g]===i}">${t}</button>`).join('')}</div></div>`;
  if(!last)$('go').onclick=()=>go(1);stage.querySelectorAll('.rate button').forEach(b=>b.onclick=()=>{D.rate[D.g]=+b.dataset.r;save();stage.querySelectorAll('.rate button').forEach(x=>x.setAttribute('aria-pressed',x===b))})}
 function go(d){D.lv[D.g]=lvl()+d;if(D.done[id()])D.mv[id()]=[];open()}
