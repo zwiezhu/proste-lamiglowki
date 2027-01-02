@@ -6,7 +6,7 @@ const push5=(m,w)=>{s5=null;mv().push(m);after(w??650)};
 const mid5=e=>{const a=stage.getBoundingClientRect(),r=e.getBoundingClientRect();return[r.left-a.left+r.width/2,r.top-a.top+r.height/2]};
 // dłoń pokazuje następny ruch z rozwiązania: na 1. poziomie od razu, na 2. dopiero po chwili bezczynności
 let g5=0;
-const TEACH5={schodki:2,czekolada:2,pociag:2,kameleon:2,paski:2,lancuch:2}; // gry, w których dwa pierwsze poziomy tylko uczą
+const TEACH5={schodki:2,czekolada:2,pociag:2,kameleon:2,paski:2,lancuch:2,warstwy:2}; // gry, w których dwa pierwsze poziomy tylko uczą
 function guide5(st){clearTimeout(g5);stage.querySelector('.finger')?.remove();const l=L(),i=mv().length;if(st!=='play'||lvl()>(TEACH5[D.g]||1)||!l.sol||JSON.stringify(l.sol.slice(0,i))!==JSON.stringify(mv()))return;const k=id(),n=i,me=tick;
  g5=setTimeout(()=>{if(k!==id()||D.home||mv().length!==n||me!==tick)return;const pts=(Gry5[D.g]?.hand||(['pociag','kameleon'].includes(D.g)?handT:handF))(l,replay().s,l.sol[i]);if(!pts)return;const f=document.createElement('div');f.className='finger';f.innerHTML=palm;stage.append(f);const at=([x,y],z=1)=>`translate(${x-18}px,${y-4}px) scale(${z})`,a=pts[0],b=pts[pts.length-1];f.style.transform=at(a);
   if(matchMedia('(prefers-reduced-motion:reduce)').matches)return;f.animate(pts.length>1?[{transform:at(a),opacity:0},{transform:at(a),opacity:1,offset:.15},...pts.map((q,i)=>({transform:at(q,.85),offset:.28+.42*i/(pts.length-1)})),{transform:at(b),offset:.8},{transform:at(b),opacity:0}]:[{transform:at(a)},{transform:at(a,.8),offset:.3},{transform:at(a),offset:.5},{transform:at(a)}],{duration:pts.length>1?2200:1300,iterations:Infinity,easing:'ease-in-out'})},lvl()>=(TEACH5[D.g]||1)?2600:500)}
@@ -171,8 +171,52 @@ function draw5lancuch(){const l=L(),{s,st}=replay(),E=X5.lancuch,n=l.p.length,ke
   const a=way5.c[way5.c.length-1],dx=p%l.w-a%l.w,dy=(p/l.w|0)-(a/l.w|0);if(!dx!==!dy&&Math.abs(dx+dy)>1){for(let q=a+(dx?Math.sign(dx):Math.sign(dy)*l.w);down&&way5?.k===key;q+=dx?Math.sign(dx):Math.sign(dy)*l.w){if(!to(q,bad)){bad=q;break}if(q===p)break}return}if(!to(p,bad))bad=p};
  b.onpointerup=()=>{if(tap>=0){const p=tap;tap=-1;way5=null;push5([-1,p]);return}if(down){down=false;if(way5.c.length<2)guide5(st)}};b.onpointercancel=()=>{down=false;tap=-1};return stuck?'lost':st} // 'lost' tylko miga przyciskiem Cofnij, grać można dalej
 
+// ---- Warstwy: pole z mniejszym kwadratem w środku jest głębsze i mieści dwa klocki (z dwoma kwadratami trzy)
+const WC5=['#ff8a66','#62c1ff','#8fe088','#c9a2ff','#f2f4f8','#ff9ecb','#4fd0c0'],WN5=['pomarańczowy','niebieski','zielony','fioletowy','biały','różowy','morski'],WI5=[4,25,39];
+const sqw5=(x,y,k,a)=>{const d=WI5[k];return`<rect x="${x*100+d}" y="${y*100+d}" width="${100-2*d}" height="${100-2*d}" rx="${[16,11,6][k]}" ${a}/>`};
+// klocek jako jeden kształt: kwadraty na swojej głębokości i łączniki między nimi
+function body5(c,col,at=()=>0){const r=[],has=(x,y)=>c.find(q=>q[0]===x&&q[1]===y);for(const [x,y] of c){const k=at(x,y);r.push(sqw5(x,y,k,''));for(const [dx,dy] of [[1,0],[0,1]])if(has(x+dx,y+dy)){const d=WI5[Math.max(k,at(x+dx,y+dy))]+(k||at(x+dx,y+dy)?4:0),g=100-2*d;r.push(dx?`<rect x="${x*100+50}" y="${y*100+d}" width="100" height="${g}"/>`:`<rect x="${x*100+d}" y="${y*100+50}" width="${g}" height="100"/>`)}if(has(x+1,y)&&has(x,y+1)&&has(x+1,y+1)&&![k,at(x+1,y),at(x,y+1),at(x+1,y+1)].some(Boolean))r.push(`<rect x="${x*100+50}" y="${y*100+50}" width="100" height="100"/>`)}
+ return`<g fill="#3a2419" stroke="#3a2419" stroke-width="7" stroke-linejoin="round">${r.join('')}</g><g fill="${col}">${r.join('')}</g>`}
+const dim5=c=>[Math.max(...c.map(q=>q[0]))+1,Math.max(...c.map(q=>q[1]))+1];
+const piece5=(l,i,u)=>{const [w,h]=dim5(l.p[i]);return`<svg viewBox="-4 -4 ${w*100+8} ${h*100+8}" style="width:${w*u}px;height:${h*u}px">${body5(l.p[i],WC5[i])}</svg>`};
+let new5w=null; // klocek, który właśnie się położył
+function draw5warstwy(){const l=L(),{s,st}=replay(),E=X5.warstwy,H=innerHeight<700?235:330,u=Math.floor(Math.min(76,Math.min(stage.clientWidth||340,400)/l.w,H/l.h)),dead=E.dead(l,s),k0=id();
+ let ord=[];for(const [i,p] of mv()){ord=ord.filter(x=>x!==i);if(p>=0)ord.push(i)}
+ const big=Math.max(...l.p.map(c=>Math.max(...dim5(c)))),low=innerHeight<740&&l.p.length>3,t=low?(innerWidth<350?18:20):l.p.length>4?24:28;
+ stage.innerHTML=`<div class="wr5" style="width:${l.w*u}px;height:${l.h*u}px"><div></div>${l.n.map((n,c)=>n?`<button data-c="${c}" style="${box5(l.w,l.h,c)}"></button>`:'').join('')}</div><div class="tray5 ${low?'low':''}">${l.p.map((_,i)=>`<button data-i="${i}" class="${s[i]<0?'':'used'} ${s5===i?'sel':''} ${dead.includes(i)?'dead':''}" ${s[i]<0?'':'disabled'} style="min-height:${big*t+(low?14:18)}px" aria-label="Klocek ${WN5[i]}, kwadraty: ${l.p[i].length}${dead.includes(i)?', nigdzie się nie mieści':''}" aria-pressed="${s5===i}">${piece5(l,i,t)}</button>`).join('')}</div>`;
+ const B=q5('.wr5'),xy=c=>[c%l.w,c/l.w|0];
+ // skip: klocek uniesiony palcem, over: [klocek, pole] pod palcem
+ const paint=(skip=-1,over)=>{const n=E.left(l,s,skip),d=l.n.map(()=>0),put=ord.filter(i=>i!==skip);
+  const slot=(c,k)=>{let o='';const [x,y]=xy(c);for(let j=k;j<l.n[c];j++)o+=sqw5(x,y,j,j===k?'fill="#3a2419"':'fill="#1f110a" stroke="#d9b79f" stroke-width="5"');return o};
+  let h=l.n.map((v,c)=>v?sqw5(...xy(c),0,'fill="#3a2419"'):'').join('');
+  for(const i of put){const C=E.cells(l,i,s[i]),lv={};C.forEach(c=>{lv[c]=d[c]++});h+=`<g class="${new5w===i?'in5':''}">${body5(C.map(xy),WC5[i],(x,y)=>lv[y*l.w+x])}</g>`}
+  h+=l.n.map((v,c)=>d[c]<v?slot(c,d[c]):'').join('');
+  if(over){const [i,p]=over,C=E.cells(l,i,p),ok=C.every(c=>n[c]>0);h+=C.map(c=>{const [x,y]=xy(c);return n[c]>0?sqw5(x,y,d[c],`fill="${ok?WC5[i]:'none'}" fill-opacity=".55" stroke="#ffd23f" stroke-width="7"`):`<g class="bad5">${sqw5(x,y,0,'fill="#e5372b" stroke="#fff" stroke-width="5"')}<path d="M${x*100+34} ${y*100+34}l32 32m0-32l-32 32" stroke="#fff" stroke-width="10" stroke-linecap="round"/></g>`}).join('')}
+  B.firstChild.innerHTML=`<svg viewBox="0 0 ${l.w*100} ${l.h*100}" aria-hidden="true">${h}</svg>`;
+  B.querySelectorAll('[data-c]').forEach(e=>{const c=+e.dataset.c;e.setAttribute('aria-label',`wiersz ${xy(c)[1]+1}, kolumna ${xy(c)[0]+1}, ${n[c]?'brakuje warstw: '+n[c]:'pełne'}`)})};
+ paint();new5w=null;msg(dead.length&&st!=='won'?'Ten klocek już nigdzie się nie mieści. Cofnij albo zdejmij coś z planszy.':'');
+ const put=(i,p)=>{if(k0!==id())return;new5w=i;push5([i,p],lvl()<2?1000:800)},top=c=>[...ord].reverse().find(i=>E.cells(l,i,s[i]).includes(c)),no=()=>{shake5(B)};
+ const flash=(i,p)=>{paint(s[i]<0?-1:i,[i,p]);shake5(B);setTimeout(()=>{if(B.isConnected)paint()},650)};
+ const choose=i=>{s5=s5===i?null:i;draw()};
+ // jeden gest dla klocka z dołu i z planszy; klocek płynie nad palcem, żeby było go widać
+ const grab=(e,i,tap)=>{if(st==='won'||busy)return;const x0=e.clientX,y0=e.clientY,el=e.currentTarget,[w,h]=dim5(l.p[i]),lift=e.pointerType==='mouse'?0:58,rb=()=>B.getBoundingClientRect();let g=null,at=null,ox=w*u/2,oy=h*u/2;
+  if(s[i]>=0){const r=rb(),[a,b]=xy(s[i]);ox=x0-r.left-a*u;oy=y0-r.top-b*u}
+  try{el.setPointerCapture(e.pointerId)}catch(_){}
+  el.onpointermove=m=>{if(!g&&Math.hypot(m.clientX-x0,m.clientY-y0)<8)return;if(!g){clearTimeout(g5);stage.querySelector('.finger')?.remove();g=document.createElement('div');g.className='ghost5';g.innerHTML=piece5(l,i,u);stage.append(g);if(s[i]<0)el.classList.add('held')}
+   const X=m.clientX-ox,Y=m.clientY-oy-lift,a=stage.getBoundingClientRect(),r=rb(),x=Math.round((X-r.left)/u),y=Math.round((Y-r.top)/u),p=y*l.w+x;g.style.transform=`translate(${X-a.left}px,${Y-a.top}px)`;const was=at;at=x>=0&&y>=0&&x<l.w&&E.on(l,i,p)?p:null;g.style.opacity=at==null?'':E.fits(l,s,i,at)?.6:.3;if(at!==was||was==null)paint(s[i]<0?-1:i,at==null?null:[i,at])};
+  const end=ok=>{el.onpointermove=el.onpointerup=el.onpointercancel=null;const moved=!!g;g?.remove();el.classList.remove('held');if(!ok){paint();return}if(!moved){tap();return}
+   if(at==null){if(s[i]>=0)push5([i,-1]);else{paint();guide5(st)}return}if(at===s[i]){paint();return}E.fits(l,s,i,at)?put(i,at):flash(i,at)};
+  el.onpointerup=()=>end(true);el.onpointercancel=()=>end(false)};
+ stage.querySelectorAll('[data-i]').forEach(e=>{const i=+e.dataset.i;e.onpointerdown=ev=>{if(s[i]<0)grab(ev,i,()=>choose(i))};e.onclick=ev=>{if(!ev.detail&&s[i]<0){choose(i);q5(`[data-i="${i}"]`)?.focus()}}});
+ // stuknięcie: wybrany klocek ląduje tak, żeby jego środek był najbliżej palca; bez wyboru zdejmuje klocek z planszy
+ const tap=(c,X,Y)=>{if(st==='won')return;if(s5==null){const i=top(c);if(i!=null)push5([i,-1]);else stage.querySelectorAll('.tray5 button:not(.used)').forEach(shake5);return}
+  const r=B.getBoundingClientRect(),[w,h]=dim5(l.p[s5]),o=l.p[s5].map(([x,y])=>c-y*l.w-x).filter(p=>p>=0&&E.on(l,s5,p)&&E.cells(l,s5,p).includes(c)).map(p=>({p,z:Math.hypot((p%l.w+w/2)*u-(X-r.left),((p/l.w|0)+h/2)*u-(Y-r.top))})).sort((a,b)=>a.z-b.z),f=o.find(q=>E.fits(l,s,s5,q.p));if(f)put(s5,f.p);else if(o.length)flash(s5,o[0].p);else no()};
+ B.querySelectorAll('[data-c]').forEach(e=>{const c=+e.dataset.c;e.onpointerdown=ev=>{const i=top(c);if(i!=null&&s5==null)grab(ev,i,()=>tap(c));else{const X=ev.clientX,Y=ev.clientY;e.onpointerup=()=>{e.onpointerup=null;tap(c,X,Y)}}};e.onclick=ev=>{if(!ev.detail){const r=e.getBoundingClientRect();tap(c,r.left+r.width/2,r.top+r.height/2)}}});
+ return st}
+
 const q5=(x,i=0)=>stage.querySelectorAll(x)[i],at5=(b,w,h,p)=>{const [x,y]=mid5(b),r=b.getBoundingClientRect();return[x-r.width/2+(p%w+.5)*r.width/w,y-r.height/2+((p/w|0)+.5)*r.height/h]};
 const Gry5={
+warstwy:{info:['Warstwy','Zakryj wszystkie ciemne pola. Kwadrat w środku to miejsce na jeszcze jeden klocek.'],col:'#75503f',draw:draw5warstwy,hand:(l,s,[i,p])=>{const a=q5(`[data-i="${i}"]`),[w,h]=dim5(l.p[i]),b=q5('.wr5'),[x,y]=mid5(b),u=b.offsetWidth/l.w;return a&&[mid5(a),[x+(p%l.w+w/2-l.w/2)*u,y+((p/l.w|0)+h/2-l.h/2)*u]]},art:()=>`<svg x="9" y="4" width="112" height="84" viewBox="0 0 400 300">${[[0,0],[0,1],[1,1],[2,1],[3,1],[3,2],[2,2]].map(([x,y])=>sqw5(x,y,0,'fill="#3a2419"')).join('')}${body5([[0,0],[0,1],[1,1]],WC5[0])}${body5([[1,1],[2,1],[3,1]],WC5[1],x=>x===1?1:0)}${sqw5(2,2,0,'fill="#3a2419"')}${sqw5(3,2,0,'fill="#3a2419"')}</svg>`},
 paski:{info:['Paski','Ułóż taki sam obrazek jak u góry. Nowy pasek przykrywa poprzednie.'],col:'#33406f',draw:draw5paski,hand:(l,s,m)=>{const [x,y]=mid5(q5(`[data-t="${m}"]`)),r=q5('.bd').getBoundingClientRect();return[[x,y],m<l.h?[x+r.width,y]:[x,y+r.height]]},art:()=>{const b=(x,y,w,h,c)=>`<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="6" fill="${STC5[c]}" stroke="#33406f" stroke-width="3"/>`;return b(20,12,90,22,0)+b(38,2,22,82,2)+b(70,2,22,82,1)+b(20,50,90,22,3)+b(38,40,22,44,2)}},
 lancuch:{info:['Łańcuch','Łącz kształty palcem w takiej kolejności jak u góry. Żaden nie może zostać.'],col:'#5c4a72',draw:draw5lancuch,hand:(l,s,m)=>m[0]<0?null:m.map(p=>at5(q5('.wb'),l.w,l.h,p)),art:()=>`<path d="M25 24H65V64H105" fill="none" stroke="#fff" stroke-width="35" stroke-linecap="round" stroke-linejoin="round"/>${[[0,25,24],[1,65,24],[2,65,64],[0,105,64]].map(([k,x,y])=>`<svg x="${x-19}" y="${y-19}" width="38" height="38" viewBox="0 0 100 100">${LK5[k]}</svg>`).join('')}`},
 paczki:{info:['Diamenty','Przesuwaj kwadrat i zbierz wszystkie diamenty. Przez bramkę przejdziesz, gdy masz nie więcej diamentów, niż jest w niej pustych miejsc.'],col:'#1f7484',rules:Engine4.Sniezka,draw:draw5paczki,hand:(l,s,m)=>[at5(q5('.wb'),l.n,l.n,s.at),at5(q5('.wb'),l.n,l.n,m)],art:()=>`<svg x="2" y="16" width="60" height="60" viewBox="0 0 100 100">${me5(3)}</svg><svg x="66" y="16" width="60" height="60" viewBox="0 0 100 100">${gate5(5)}</svg>`},

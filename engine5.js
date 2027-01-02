@@ -101,6 +101,21 @@
     status: (l, s) => s.flat().length === l.g.length ? 'won' : 'play'
   };
   G.lancuch = Lancuch;
+  // ---------- Warstwy ---------- level {w, h, n:[ile warstw potrzebuje pole, 0 = nie ma pola], p:[[[x, y],...] klocek], sol:[]}. Stan: pole lewego górnego rogu klocka albo -1. Ruch = [klocek, pole], a [klocek, -1] zdejmuje.
+  const Warstwy = {
+    start: l => l.p.map(() => -1),
+    cells: (l, i, p) => l.p[i].map(([x, y]) => p + y * l.w + x),
+    on: (l, i, p) => p >= 0 && p < l.w * l.h && l.p[i].every(([x, y]) => p % l.w + x < l.w && (p / l.w | 0) + y < l.h),
+    // ile warstw jeszcze brakuje na każdym polu
+    left(l, s, skip = -1) { const n = l.n.slice(); s.forEach((p, i) => { if (p >= 0 && i !== skip) for (const c of Warstwy.cells(l, i, p)) n[c]--; }); return n; },
+    fits(l, s, i, p) { if (!Warstwy.on(l, i, p)) return false; const n = Warstwy.left(l, s, i); return Warstwy.cells(l, i, p).every(c => n[c] > 0); },
+    moves(l, s) { const o = [], n = Warstwy.left(l, s), seen = new Set(); s.forEach((q, i) => { const k = JSON.stringify(l.p[i]); if (q >= 0 || seen.has(k)) return; seen.add(k); for (let p = 0; p < l.w * l.h; p++) if (Warstwy.on(l, i, p) && Warstwy.cells(l, i, p).every(c => n[c] > 0)) o.push([i, p]); }); return o; },
+    play: (l, s, [i, p]) => s.map((q, j) => j === i ? p : q),
+    // klocki, które nigdzie się już nie zmieszczą
+    dead(l, s) { const m = Warstwy.moves(l, s), ok = new Set(m.map(([i]) => JSON.stringify(l.p[i]))); return s.map((q, i) => i).filter(i => s[i] < 0 && !ok.has(JSON.stringify(l.p[i]))); },
+    status: (l, s) => s.every(p => p >= 0) ? 'won' : Warstwy.dead(l, s).length ? 'lost' : 'play'
+  };
+  G.warstwy = Warstwy;
   const api = { G, adj5: adj, D4: D };
   if (typeof module !== 'undefined') module.exports = api; else root.Engine5 = api;
 })(typeof self !== 'undefined' ? self : this);
