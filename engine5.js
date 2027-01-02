@@ -126,6 +126,21 @@
     status: (l, s) => Szkielka.view(l, s).every((v, c) => v === l.n[c]) ? 'won' : 'play'
   };
   G.szkielka = Szkielka;
+  // ---------- Diamenty ---------- level {n, rock:[], hole:[puste miejsca], at:[diamenty], sol:[]}. Ruch = [diament, kierunek]: sunie, aż stuknie w ścianę, brzeg albo drugi diament.
+  const DIR = [[0, -1], [1, 0], [0, 1], [-1, 0]];
+  const Diamenty = {
+    dir: DIR,
+    start: l => l.at.slice(),
+    to(l, s, i, d) { const [dx, dy] = DIR[d]; let p = s[i]; for (;;) { const x = p % l.n + dx, y = (p / l.n | 0) + dy, q = y * l.n + x; if (x < 0 || y < 0 || x >= l.n || y >= l.n || l.rock.includes(q) || s.includes(q)) return p; p = q; } },
+    moves(l, s) { const o = []; s.forEach((p, i) => DIR.forEach((_, d) => { if (Diamenty.to(l, s, i, d) !== p) o.push([i, d]); })); return o; },
+    play: (l, s, [i, d]) => s.map((p, j) => j === i ? Diamenty.to(l, s, i, d) : p),
+    won: (l, s) => l.hole.every(h => s.includes(h)),
+    key: s => s.slice().sort((a, b) => a - b).join(),
+    // najkrótsza droga do wygranej albo null, gdy stąd już się nie da; cap ogranicza szukanie
+    solve(l, s0, cap = 60000) { const seen = new Set([Diamenty.key(s0)]), q = [[s0, null, null]]; for (const e of q) { const s = e[0]; if (Diamenty.won(l, s)) { const o = []; for (let x = e; x[1]; x = x[1]) o.unshift(x[2]); return o; } if (seen.size > cap) return undefined; for (const m of Diamenty.moves(l, s)) { const t = Diamenty.play(l, s, m), k = Diamenty.key(t); if (!seen.has(k)) { seen.add(k); q.push([t, e, m]); } } } return null; },
+    status: (l, s) => Diamenty.won(l, s) ? 'won' : Diamenty.solve(l, s) === null ? 'lost' : 'play'
+  };
+  G.diamenty = Diamenty;
   const api = { G, adj5: adj, D4: D };
   if (typeof module !== 'undefined') module.exports = api; else root.Engine5 = api;
 })(typeof self !== 'undefined' ? self : this);
