@@ -91,6 +91,16 @@
     status: (l, s) => Paski.wrong(l, s).length ? 'play' : 'won'
   };
   G.paski = Paski;
+  // ---------- Łańcuch ---------- level {w, h, g:[kształt pola], p:[wzór], sol:[[pola],...]}. Ruch = pola łańcucha po kolei albo [-1, pole], czyli rozłączenie.
+  const Lancuch = {
+    start: () => [],
+    // czy pola po kolei pasują do wzoru; wzór można czytać z obu stron
+    way(l, c) { const k = l.p.length, n = c.length; return n <= k ? [0, 1].filter(d => c.every((p, i) => l.g[p] === l.p[d ? k - 1 - i : i])) : []; },
+    moves(l, s) { const used = new Set(s.flat()), o = new Map(), go = c => { if (!Lancuch.way(l, c).length) return; if (c.length === l.p.length) { const k = [...c].sort((a, b) => a - b).join(); if (!o.has(k)) o.set(k, c); return; } for (const a of adj(l.w, l.h, c[c.length - 1])) if (!used.has(a) && !c.includes(a)) go([...c, a]); }; l.g.forEach((_, p) => { if (!used.has(p)) go([p]); }); return [...o.values()]; },
+    play: (l, s, m) => m[0] < 0 ? s.filter(c => !c.includes(m[1])) : [...s, m],
+    status: (l, s) => s.flat().length === l.g.length ? 'won' : 'play'
+  };
+  G.lancuch = Lancuch;
   const api = { G, adj5: adj, D4: D };
   if (typeof module !== 'undefined') module.exports = api; else root.Engine5 = api;
 })(typeof self !== 'undefined' ? self : this);

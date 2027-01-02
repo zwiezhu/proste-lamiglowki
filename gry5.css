@@ -89,3 +89,10 @@ body[data-g=paski]{--bg:#33406f;--deep:#1f2850;--hot:#ffd23f}
 .tab{position:absolute;padding:0;background:none;border:0;touch-action:none;-webkit-tap-highlight-color:transparent}.tab.ro{left:0;width:50px;height:var(--u)}.tab.co{top:0;height:50px;width:var(--u)}
 .tab i{position:absolute;display:grid;place-items:center;border-radius:12px}.tab.ro i{inset:5% 8px 5% 0}.tab.co i{inset:0 5% 8px}.tab svg{width:20px;height:20px}
 .tab.on.ro i{right:0;border-radius:12px 0 0 12px}.tab.on.co i{bottom:0;border-radius:12px 12px 0 0}.tab:active i{filter:brightness(1.12)}
+/* łańcuch */
+body[data-g=lancuch]{--bg:#5c4a72;--deep:#40315a;--hot:#ffd23f}
+.wz5 svg{display:block;width:100%;height:100%;overflow:visible}.wb.ln5{background:none;overflow:visible;margin:0 auto}.lw5{margin-bottom:20px}
+.ln5 g>g,.next5{transform-box:view-box;transform-origin:50px 50px}.next5{animation:next5 .8s infinite ease-in-out alternate}@keyframes next5{to{transform:scale(1.28)}}
+.ln5 .joined{animation:join5 .4s var(--ease)}@keyframes join5{from{stroke:#ffd23f;stroke-width:100}}
+.ln5 .no5{animation:no5g .3s}@keyframes no5g{25%{transform:translateX(-8px)}75%{transform:translateX(8px)}}
+@media(prefers-reduced-motion:reduce){.next5,.ln5 .joined,.ln5 .no5{animation:none}}

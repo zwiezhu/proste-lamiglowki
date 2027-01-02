@@ -221,7 +221,7 @@ Poziomy.pociagNauka=[{n:3,head:3,rock:[0,1,2,6,7,8],w:{4:1},z:{5:1},sol:[4,5]},{
 Poziomy.pociag=[...Poziomy.pociagNauka,...Poziomy.pociag,...Poziomy.pociagDalej];
 const {Uklad:U,Ogonek:O,Zamiana:ZA,Koszyk:KO,Kameleon:KA,Domino:DO}=Engine3,GR=Slowa3.GRUPY,{Sniezka:SN,Farby:FA,Zaby:ZB,adj:near4}=Engine4;
 const KW=KA; // ruch to jedno pole; dawne zapisy ze skokiem od razu do celu dają ten sam stan, bo po drodze były tylko puste pola
-const OLD=['kameleon','sniezka','kamyki','samogloski','kolejka','zagiecie'];
+const OLD=['pociag','kameleon','sniezka','kamyki','samogloski','kolejka','zagiecie'];
 const INFO={
 sniezka:['Śnieżka (stara)','Tocz kulę palcem i zbierz cały śnieg. Każda zaspa powiększa ją o 1. Bramka przepuszcza kulę najwyżej tej wielkości, którą pokazuje.'],
 zaby:['Żaby','Zbierz wszystkie żaby w jeden stos. Jedna żaba skacze o 1 liść, stos z dwóch o 2, z trzech o 3. Trzeba trafić na inne żaby.'],
@@ -235,7 +235,7 @@ zamiana:['Samogłoski','Zamieniaj samogłoski miejscami, aż wszystkie słowa b�
 samogloski:['Samogłoski (stare)','Wstaw samogłoski z woreczka tak, żeby powstały same rzeczowniki. Wszystkie muszą się przydać.'],
 ogonek:['Kolejka','Stukaj takie same postacie stojące obok siebie. Wychodzą razem, a kolejka się zsuwa. Nikt nie może zostać.'],
 kolejka:['Kolejka (stare)','Zbierz w każdej kolejce takie same postacie. Wychodzi się z przodu, u góry, a dołącza na koniec, za takiego samego albo do pustej.'],
-pociag:['Łańcuch','Prowadź palcem ciemny klocek z kropką. Zbieraj kształty i wkładaj je w takie same puste miejsca. Wchodzi ten z przodu.'],
+pociag:['Łańcuch (stary)','Prowadź palcem ciemny klocek z kropką. Zbieraj kształty i wkładaj je w takie same puste miejsca. Wchodzi ten z przodu.'],
 zagnij:['Zagięcie','Złóż kartkę do 2 × 2. Dotknij linii, żeby zagiąć. Znak może trafić na taki sam znak albo puste pole.'],
 zagiecie:['Zagięcie (stare)','Złóż kartkę do podanego rozmiaru. Na znak może trafić tylko taki sam znak albo puste pole.']};
 const {Kolejka:Q,Pociag:P,Zagiecie:Z,CAP}=Engine2,RULES={kamyki:K,strzalki:S,kolejka:Q,pociag:P,zagiecie:Z,zagnij:Z,uklad:U,koszyk:KO,kameleon:KW,domino:DO,sniezka:SN,zaby:ZB,farby:FA},COL={sniezka:'#2f6a99',zaby:'#0a6a4f',farby:'#a02a5c',koszyk:'#a34a12',kameleon:'#3d4068',domino:'#3c4656',uklad:'#1d3f8f',zamiana:'#0d5f69',ogonek:'#6d2f63',zagnij:'#46399a',kamyki:'#1d3f8f',strzalki:'#b23a2a',samogloski:'#0d5f69',kolejka:'#6d2f63',pociag:'#5c4a72',zagiecie:'#46399a'};
@@ -499,7 +499,7 @@ function home(){tick++;clearTimeout(g5);D.home=true;save();document.body.classLi
  stage.innerHTML='<p class="old" style="margin-top:0">Nowe</p>'+cards(NEW5,'')+'<p class="old">Poprzednie</p>'+cards(Object.keys(INFO).filter(g=>!OLD.includes(g)&&!NEW5.includes(g)),'')+'<p class="old">Wcześniejsze wersje</p>'+cards(OLD,'small');stage.firstElementChild.parentNode.querySelectorAll('button').forEach(b=>b.onclick=()=>{D.g=b.dataset.g;D.home=false;open()})}
 $('back').onclick=home;$('help').onclick=()=>document.body.classList.toggle('rules');
 
-function draw(){document.body.dataset.g=D.g;document.body.classList.toggle('quiet',QUIET.includes(D.g));document.body.classList.toggle('say',['schodki','czekolada','paski'].includes(D.g)&&lvl()<3);$('help').hidden=!QUIET.includes(D.g);for(const i of ['back','prev','next','lv','undo','again'])$(i).hidden=false;
+function draw(){document.body.dataset.g=D.g;document.body.classList.toggle('quiet',QUIET.includes(D.g));document.body.classList.toggle('say',['schodki','czekolada','paski','lancuch'].includes(D.g)&&lvl()<3);$('help').hidden=!QUIET.includes(D.g);for(const i of ['back','prev','next','lv','undo','again'])$(i).hidden=false;
  $('name').textContent=INFO[D.g][0];$('rule').textContent=INFO[D.g][1];$('rule').hidden=!QUIET.includes(D.g)&&lvl()>2&&!!D.done[D.g+0];$('lv').textContent=`${lvl()+1} / ${Poziomy[D.g].length}`;$('prev').disabled=!lvl();$('next').disabled=lvl()===Poziomy[D.g].length-1;
  const st={kamyki:drawK,strzalki:drawS,samogloski:drawW,kolejka:drawQ,pociag:drawT,zagiecie:drawF,zagnij:drawF,uklad:drawU,ogonek:drawO,zamiana:drawZ,koszyk:drawB,kameleon:drawC,domino:drawD,sniezka:drawN,zaby:drawJ,farby:drawP,...Object.fromEntries(NEW5.map(g=>[g,Gry5[g].draw]))}[D.g]();if(Gry5[D.g]||['zagnij','pociag','kameleon'].includes(D.g))guide5(st);$('undo').disabled=$('again').disabled=!mv().length;$('undo').classList.toggle('pulse',(QUIET.includes(D.g)||D.g==='kameleon')&&st==='lost');return st}
 function after(wait){save();const me=++tick,g=id(),st=draw();if(st==='won'){D.done[g]=1;save();setTimeout(()=>{if(me===tick&&g===id()&&!D.home)win()},wait??(D.g==='kamyki'?450:350))}}
