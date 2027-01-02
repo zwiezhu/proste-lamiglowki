@@ -256,6 +256,8 @@ if(!D.sch2){for(const o of ['mv','done']){const n={};for(const k in D[o]||{}){co
 // Czekolada dostała poziom nauki na drugim miejscu, więc dalsze numery przesuwają się o jeden
 if(!D.cz2){for(const o of ['mv','done']){const n={};for(const k in D[o]||{}){const m=/^czekolada(\d+)$/.exec(k);n[m&&+m[1]?'czekolada'+(+m[1]+1):k]=D[o][k]}D[o]=n}if(D.lv.czekolada!=null)D.lv.czekolada=0;D.cz2=1}
 // Łańcuch dostał trzy poziomy nauki na początku
+// Warstwy dostały dwa nowe poziomy nauki: ukończone poziomy przesuwają się, a gra zaczyna się od nauki
+if(!D.wr2){for(const o of ['mv','done']){const n={};for(const k in D[o]||{}){const m=/^warstwy(\d+)$/.exec(k);if(!m)n[k]=D[o][k];else if(o==='done')n['warstwy'+(+m[1]?+m[1]+(+m[1]>1?2:1):0)]=D[o][k]}D[o]=n}if(D.lv.warstwy!=null)D.lv.warstwy=0;D.wr2=1}
 if(!D.ln3){for(const o of ['mv','done']){const n={};for(const k in D[o]||{}){const m=/^pociag(\d+)$/.exec(k);n[m?'pociag'+(+m[1]+3):k]=D[o][k]}D[o]=n}if(D.lv.pociag!=null)D.lv.pociag=0;D.ln3=1}
 // Ramki też mają trzy poziomy nauki na początku
 if(!D.rm3){for(const o of ['mv','done']){const n={};for(const k in D[o]||{}){const m=/^kameleon(\d+)$/.exec(k);n[m?'kameleon'+(+m[1]+3):k]=D[o][k]}D[o]=n}if(D.lv.kameleon!=null)D.lv.kameleon=0;D.rm3=1}
