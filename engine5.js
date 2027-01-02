@@ -141,6 +141,20 @@
     status: (l, s) => Diamenty.won(l, s) ? 'won' : Diamenty.solve(l, s) === null ? 'lost' : 'play'
   };
   G.diamenty = Diamenty;
+  // ---------- Taśmy ---------- level {w, h, at:[pole kwadratu], sol:[]}. Stan: [pierwsze, ostatnie pole] każdej taśmy. Ruch = [kwadrat, pierwsze, ostatnie].
+  const Tasmy = {
+    start: l => l.at.map(p => [p, p]),
+    step: (l, [a, b]) => a === b ? 0 : (a / l.w | 0) === (b / l.w | 0) ? 1 : l.w,
+    cells(l, r) { const o = [r[0]], k = Tasmy.step(l, r); if (k) for (let p = r[0] + k; p <= r[1]; p += k) o.push(p); return o; },
+    owner(l, s, skip = -1) { const o = Array(l.w * l.h).fill(-1); s.forEach((r, i) => { if (i !== skip) for (const p of Tasmy.cells(l, r)) o[p] = i; }); return o; },
+    // pola, na które kwadrat i może się rozciągnąć w stronę d, aż do innej taśmy albo brzegu
+    reach(l, s, i, d) { const o = Tasmy.owner(l, s, i), [dx, dy] = DIR[d], out = []; let x = l.at[i] % l.w + dx, y = (l.at[i] / l.w | 0) + dy; while (x >= 0 && y >= 0 && x < l.w && y < l.h && o[y * l.w + x] < 0) { out.push(y * l.w + x); x += dx; y += dy; } return out; },
+    // taśma wysuwa się tylko w jedną stronę: kwadrat zawsze jest jej końcem
+    pull: (l, s, i, d, t) => d === 1 || d === 2 ? [i, l.at[i], t] : [i, t, l.at[i]],
+    play: (l, s, [i, a, b]) => s.map((r, j) => j === i ? [a, b] : r),
+    status: (l, s) => Tasmy.owner(l, s).every(v => v >= 0) ? 'won' : 'play'
+  };
+  G.tasmy = Tasmy;
   const api = { G, adj5: adj, D4: D };
   if (typeof module !== 'undefined') module.exports = api; else root.Engine5 = api;
 })(typeof self !== 'undefined' ? self : this);

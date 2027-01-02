@@ -6,7 +6,7 @@ const push5=(m,w)=>{s5=null;mv().push(m);after(w??650)};
 const mid5=e=>{const a=stage.getBoundingClientRect(),r=e.getBoundingClientRect();return[r.left-a.left+r.width/2,r.top-a.top+r.height/2]};
 // dłoń pokazuje następny ruch z rozwiązania: na 1. poziomie od razu, na 2. dopiero po chwili bezczynności
 let g5=0;
-const TEACH5={diamenty:3,paczki:2,schodki:2,czekolada:2,pociag:2,kameleon:2,paski:2,lancuch:2,warstwy:2,szkielka:3}; // gry, w których dwa pierwsze poziomy tylko uczą
+const TEACH5={tasmy:3,diamenty:3,paczki:2,schodki:2,czekolada:2,pociag:2,kameleon:2,paski:2,lancuch:2,warstwy:2,szkielka:3}; // gry, w których dwa pierwsze poziomy tylko uczą
 function guide5(st){clearTimeout(g5);stage.querySelector('.finger')?.remove();const l=L(),i=mv().length;if(st!=='play'||lvl()>(TEACH5[D.g]||1)||!l.sol||JSON.stringify(l.sol.slice(0,i))!==JSON.stringify(mv()))return;const k=id(),n=i,me=tick;
  g5=setTimeout(()=>{if(k!==id()||D.home||mv().length!==n||me!==tick)return;const pts=(Gry5[D.g]?.hand||(['pociag','kameleon'].includes(D.g)?handT:handF))(l,replay().s,l.sol[i]);if(!pts)return;const f=document.createElement('div');f.className='finger';f.innerHTML=palm;stage.append(f);const at=([x,y],z=1)=>`translate(${x-18}px,${y-4}px) scale(${z})`,a=pts[0],b=pts[pts.length-1];f.style.transform=at(a);
   if(matchMedia('(prefers-reduced-motion:reduce)').matches)return;f.animate(pts.length>1?[{transform:at(a),opacity:0},{transform:at(a),opacity:1,offset:.15},...pts.map((q,i)=>({transform:at(q,.85),offset:.28+.42*i/(pts.length-1)})),{transform:at(b),offset:.8},{transform:at(b),opacity:0}]:[{transform:at(a)},{transform:at(a,.8),offset:.3},{transform:at(a),offset:.5},{transform:at(a)}],{duration:pts.length>1?2200:1300,iterations:Infinity,easing:'ease-in-out'})},lvl()>=(TEACH5[D.g]||1)?2600:500)}
@@ -30,6 +30,37 @@ sq5=x=>`<svg viewBox="0 0 100 100">${x}</svg>`;
 // diamenty, do których nie ma już drogi
 const lost5=(l,s)=>{const seen=new Set([s.at]),q=[s.at];for(const p of q)for(const a of Engine5.adj5(l.n,l.n,p))if(!seen.has(a)&&Engine4.Sniezka.can(l,s,a)){seen.add(a);q.push(a)}return s.snow.filter(p=>!seen.has(p))};
 let pick5={k:'',n:0};
+// ---- Taśmy: z kwadratu wysuwa się w jedną stronę taśma, dokładnie pod palcem
+const TC5=[['#ffd23f','#b98500'],['#57bdff','#1a6fae'],['#ff7a59','#b53a1c'],['#86dd7e','#3a8a34'],['#d3a8ff','#7c48b8'],['#ff9ecb','#b94a80'],['#f2f4f8','#8890a6']];
+let pick5t={k:'',i:-1};
+// prostokąt taśmy w procentach planszy
+const rect5=(l,[a,b],x=.9)=>{const u=100/l.w,v=100/l.h,y=x*l.w/l.h;return`left:${a%l.w*u+x}%;top:${(a/l.w|0)*v+y}%;width:${(b%l.w-a%l.w+1)*u-2*x}%;height:${((b/l.w|0)-(a/l.w|0)+1)*v-2*y}%`};
+// pokaz na poziomach nauki: przezroczysta taśma rośnie razem z dłonią
+const demo5t=(l,s,[i,a,b])=>{const w=q5('.wb');if(!w||matchMedia('(prefers-reduced-motion:reduce)').matches)return;w.querySelector('.dem5')?.remove();const e=document.createElement('div'),n=(b-a)/(Engine5.G.tasmy.step(l,[a,b])||1)+1,hor=b-a<l.w&&(a/l.w|0)===(b/l.w|0),rev=a!==s[i][0],cut=100*(1-1/n);e.className='tap5 dem5';e.style.cssText=rect5(l,[a,b])+`;background:${TC5[l.c[i]][0]}`;w.firstChild.insertBefore(e,w.querySelector('.tap5'));const I=hor?(rev?`inset(0 0 0 ${cut}%)`:`inset(0 ${cut}% 0 0)`):(rev?`inset(${cut}% 0 0 0)`:`inset(0 0 ${cut}% 0)`);
+ e.animate([{clipPath:I,opacity:0},{clipPath:I,opacity:.6,offset:.28},{clipPath:'inset(0)',opacity:.6,offset:.7},{clipPath:'inset(0)',opacity:.6,offset:.88},{clipPath:'inset(0)',opacity:0}],{duration:2200,iterations:Infinity,easing:'ease-in-out'})};
+function draw5tasmy(){const l=L(),{s,st}=replay(),{w,h}=l,E=X5.tasmy,key=id(),b=board5('Plansza z kwadratami do rozciągania. Spacja wybiera kwadrat, strzałki go rozciągają, Backspace zwija.',w,h,'wb tb5');
+ if(pick5t.k!==key)pick5t={k:key,i:-1};msg('');
+ if(b.fresh)b.firstChild.innerHTML=Array.from({length:w*h},(_,p)=>`<div class="c hol5" style="${box5(w,h,p,.9)}"></div>`).join('')+l.at.map((_,i)=>`<div class="tap5" data-t="${i}"></div><div class="cor5" data-q="${i}"></div>`).join('');
+ // rysuje podany stan; używane też w trakcie ciągnięcia
+ const show=(z,act)=>{b.querySelector('.dem5')?.remove();z.forEach((r,i)=>{const e=b.querySelector(`[data-t="${i}"]`),q=b.querySelector(`[data-q="${i}"]`),c=TC5[l.c[i]],lone=r[0]===r[1];e.style.cssText=rect5(l,r)+`;background:${c[0]}`;e.classList.toggle('pic5',st!=='won'&&(i===act||i===pick5t.i));q.style.cssText=box5(w,h,l.at[i],.9)+`;--k:${c[1]}`;
+  q.innerHTML=sq5(`<rect x="27" y="27" width="46" height="46" rx="11" fill="${c[1]}"/>`+(lone?[0,1,2,3].filter(d=>E.reach(l,z,i,d).length).map(d=>`<path d="M41 17l9-9 9 9" transform="rotate(${d*90} 50 50)" fill="none" stroke="${c[1]}" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>`).join(''):''))})};
+ show(s,-1);
+ if(st==='won'&&!matchMedia('(prefers-reduced-motion:reduce)').matches&&!b.won5){b.won5=true;b.querySelectorAll('[data-t]').forEach((e,i)=>e.animate([{scale:1},{scale:1.05},{scale:1}],{duration:260,delay:80+i*45,easing:'ease-out'}))}
+ const commit=m=>{if(JSON.stringify(replay().s[m[0]])===JSON.stringify(m.slice(1))){show(replay().s,-1);return}mv().push(m);after(750)};
+ const cell=e=>{const r=b.getBoundingClientRect(),x=Math.floor((e.clientX-r.left)/r.width*w),y=Math.floor((e.clientY-r.top)/r.height*h);return[x,y]},own=E.owner(l,s);let g=null;
+ // najbliższe osiągalne pole w stronę d, nie dalej niż dist pól
+ const upto=(i,d,dist)=>{const o=E.reach(l,s,i,d);return o.length?o[Math.min(dist,o.length)-1]:null};
+ b.onpointerdown=e=>{if(st==='won')return;const [x,y]=cell(e);if(x<0||y<0||x>=w||y>=h)return;const p=y*w+x,i=own[p];g={p,i,m:null,moved:false};try{b.setPointerCapture(e.pointerId)}catch(_){}
+  if(i>=0){const q=l.at[i];g.side=p===q?-1:p%w>q%w?1:p%w<q%w?3:p>q?2:0;clearTimeout(g5);stage.querySelector('.finger')?.remove();pick5t.i=i;show(s,i)}};
+ b.onpointermove=e=>{if(!g||g.i<0)return;const [x,y]=cell(e),q=l.at[g.i],dx=x-q%w,dy=y-(q/w|0);if(!g.moved&&y*w+x===g.p)return;g.moved=true;let m=null;
+  if(g.side>=0){const k=[-dy,dx,dy,-dx][g.side],t=k>0?upto(g.i,g.side,k):q;m=E.pull(l,s,g.i,g.side,t??q)}
+  else if(dx||dy){const d=Math.abs(dx)>=Math.abs(dy)?(dx>0?1:3):(dy>0?2:0),t=upto(g.i,d,Math.max(Math.abs(dx),Math.abs(dy)));if(t!=null)m=E.pull(l,s,g.i,d,t)}
+  if(JSON.stringify(m)!==JSON.stringify(g.m)){g.m=m;show(m?E.play(l,s,m):s,g.i)}};
+ b.onpointerup=()=>{if(!g)return;const {m,p,i,moved}=g;g=null;if(m){commit(m);return}if(moved){show(s,-1);return}if(i>=0)return;const a=pick5t.i;if(a<0)return;const d=[0,1,2,3].find(d=>E.reach(l,s,a,d).includes(p));if(d!=null)commit(E.pull(l,s,a,d,p));else shake5(b.querySelector(`[data-q="${a}"]`))};
+ b.onpointercancel=()=>{g=null;show(s,-1)};
+ b.onkeydown=e=>{const d={ArrowUp:0,ArrowRight:1,ArrowDown:2,ArrowLeft:3}[e.key];if(st==='won')return;if(e.key===' '||e.key==='Enter'){e.preventDefault();pick5t.i=(pick5t.i+1)%s.length;show(s,-1);return}const i=pick5t.i;if(i<0)return;if(e.key==='Backspace'){e.preventDefault();commit([i,l.at[i],l.at[i]])}else if(d!=null){e.preventDefault();const o=E.reach(l,s,i,d),t=o.find(p=>own[p]!==i);if(t!=null)commit(E.pull(l,s,i,d,t));else shake5(b.querySelector(`[data-q="${i}"]`))}};
+ return st}
+
 // ---- Diamenty: dziura ma kształt diamentu i łapie go, gdy nad nią przejeżdża. Drogę widać dopiero po dotknięciu diamentu
 const hole5='<path d="M50 8l38 42-38 42-38-42z" fill="#08262d"/><path d="M12 50l38 42 38-42" fill="none" stroke="#8fe0ee" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"/>',
 block5='<rect x="3" y="3" width="94" height="94" rx="14" fill="#a97f4c"/><rect x="3" y="3" width="94" height="82" rx="14" fill="#e3bd84"/>';
@@ -286,6 +317,7 @@ function draw5szkielka(){const l=L(),{s,st}=replay(),E=X5.szkielka,low=innerHeig
 const hand5p=(l,s,[i,p])=>{const a=q5(`[data-i="${i}"]`),[w,h]=dim5(l.p[i]),b=q5('.wr5'),[x,y]=mid5(b),u=b.offsetWidth/l.w;return a&&[mid5(a),[x+(p%l.w+w/2-l.w/2)*u,y+((p/l.w|0)+h/2-l.h/2)*u]]};
 const q5=(x,i=0)=>stage.querySelectorAll(x)[i],at5=(b,w,h,p)=>{const [x,y]=mid5(b),r=b.getBoundingClientRect();return[x-r.width/2+(p%w+.5)*r.width/w,y-r.height/2+((p/w|0)+.5)*r.height/h]};
 const Gry5={
+tasmy:{info:['Taśmy','Wyciągnij z każdego kwadratu taśmę i zakryj całą planszę.'],col:'#2f2b45',draw:draw5tasmy,hand:(l,s,m)=>{const e=m[1]!==s[m[0]][0]?m[1]:m[2];demo5t(l,s,m);return[at5(q5('.wb'),l.w,l.h,l.at[m[0]]),at5(q5('.wb'),l.w,l.h,e)]},art:()=>`<svg x="13" y="0" width="104" height="90" viewBox="0 0 104 90">${[[2,4,100,25,0,2],[2,33,42,25,3,2],[2,62,42,25,1,20],[48,33,25,54,2,48]].map(([x,y,w,h,c,q])=>`<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="7" fill="${TC5[c][0]}"/><rect x="${q+5}" y="${y+5}" width="15" height="15" rx="4" fill="${TC5[c][1]}"/>`).join('')}<rect x="77" y="33" width="25" height="54" rx="7" fill="#14121f"/></svg>`},
 diamenty:{info:['Diamenty','Wrzuć każdy diament do dziury. Popchnięty jedzie prosto, aż wpadnie albo w coś stuknie.'],col:'#1f7484',draw:draw5diamenty,hand:(l,s,[i,d])=>(demo5(l,s,[i,d]),[at5(q5('.wb'),l.n,l.n,s[i]),at5(q5('.wb'),l.n,l.n,X5.diamenty.to(l,s,i,d))]),art:()=>`<svg x="4" y="21" width="48" height="48" viewBox="0 0 100 100">${gem5}</svg><path d="M56 45H76M69 37l8 8-8 8" fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/><svg x="80" y="21" width="48" height="48" viewBox="0 0 100 100">${hole5}</svg>`},
 szkielka:{info:['Szkiełka','Ułóż taki sam obrazek jak u góry. Gdzie klocki na siebie zachodzą, robi się ciemniej.'],col:'#504a45',draw:draw5szkielka,hand:hand5p,art:()=>{const c=[[0,1],[1,1],[2,1]],d=[[1,0],[1,1],[1,2]];return`<svg x="21" y="2" width="88" height="88" viewBox="-6 -6 312 312">${pane5([0,1,0,1,2,1,0,1,0],3,3)}${[c,d].map(q=>rim5(q,'stroke="#2d2926" stroke-width="7"')).join('')}</svg>`}},
 warstwy:{info:['Warstwy','Zakryj wszystkie ciemne pola. Kwadrat w środku to miejsce na jeszcze jeden klocek.'],col:'#75503f',draw:draw5warstwy,hand:hand5p,art:()=>`<svg x="9" y="4" width="112" height="84" viewBox="0 0 400 300">${[[0,0],[0,1],[1,1],[2,1],[3,1],[3,2],[2,2]].map(([x,y])=>sqw5(x,y,0,'fill="#3a2419"')).join('')}${body5([[0,0],[0,1],[1,1]],WC5[0])}${body5([[1,1],[2,1],[3,1]],WC5[1],x=>x===1?1:0)}${sqw5(2,2,0,'fill="#3a2419"')}${sqw5(3,2,0,'fill="#3a2419"')}</svg>`},

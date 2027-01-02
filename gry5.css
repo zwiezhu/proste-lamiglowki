@@ -1,4 +1,5 @@
 /* wygląd gier z rundy 05 */
+body[data-g=tasmy]{--bg:#2f2b45;--deep:#1d1a2e;--hot:#ffd23f}
 body[data-g=diamenty]{--bg:#1f7484;--deep:#134e5a;--hot:#ffd23f}
 body[data-g=paczki]{--bg:#1f7484;--deep:#134e5a;--hot:#ffd23f}
 body[data-g=szuflady]{--bg:#7a2e2e;--deep:#541d1d;--hot:#ffd23f}
@@ -116,3 +117,6 @@ body[data-g=szkielka]{--bg:#504a45;--deep:#2d2926;--hot:#ffd23f}
 .lan5{background:#63bccb}.gs5{position:absolute;inset:0;pointer-events:none}.gem5{position:absolute}.gem5 svg{display:block;width:100%;height:100%}
 .sel5::before{content:'';position:absolute;inset:3%;border:3px solid #ffd23f;border-radius:18%}/* ramka w kolorze klocków: diament zatrzymuje się na obu tak samo */
 .ice5{outline:10px solid #e3bd84;border-radius:6px;overflow:visible;margin:14px auto}.in5{filter:drop-shadow(0 0 5px #c9f7ff)}
+/* taśmy */
+.tb5{overflow:visible;border-radius:12px;background:none}.hol5{background:#14121f;border-radius:16%;box-shadow:inset 0 3px 0 #0006}
+.tap5{position:absolute;border-radius:12px;pointer-events:none}.cor5{position:absolute;pointer-events:none}.pic5{outline:3px solid #fff}
