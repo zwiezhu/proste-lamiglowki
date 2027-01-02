@@ -11,7 +11,7 @@ body[data-g=waga]{--bg:#2a6f6b;--deep:#184a47;--hot:#ffd23f}
 body[data-g=portmonetka]{--bg:#74407a;--deep:#4f2854;--hot:#ffd23f}
 body[data-g=walizka]{--bg:#3f5560;--deep:#26363e;--hot:#ffd23f}
 /* zasady i komunikaty tylko na życzenie, dla czytników ekranu zawsze */
-body.quiet:not(.rules):not(.say) #rule,body.quiet:not(.say) #msg{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);margin:0;padding:0;min-height:0}
+body.quiet:not(.rules):not(.say) #rule,body.quiet:not(.say):not([data-g=diamenty]) #msg{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);margin:0;padding:0;min-height:0}
 #stage{position:relative}
 .links{display:flex;justify-content:center;gap:24px}.links button{height:44px;font-weight:700;text-decoration:underline;text-underline-offset:4px}
 #undo.pulse{background:var(--hot);color:#1b1b1b;animation:tip2 .8s 4}
@@ -113,5 +113,6 @@ body[data-g=szkielka]{--bg:#504a45;--deep:#2d2926;--hot:#ffd23f}
 .goal5{display:flex;justify-content:center;gap:4px;margin:0 auto 12px}.goal5 i{width:36px;height:36px}.goal5 svg{display:block;width:100%;height:100%}
 .spk5{position:absolute;z-index:4;pointer-events:none}.spk5 svg{width:100%;height:100%}.brk5{transform-box:fill-box}
 /* diamenty: sunięcie w puste miejsca */
-.lan5{background:#63bccb}.gs5{position:absolute;inset:0;pointer-events:none}.gem5{position:absolute}.gem5 svg,.gho5 svg{display:block;width:100%;height:100%}
-.sel5::before{content:'';position:absolute;inset:3%;border:3px solid #ffd23f;border-radius:18%}.gho5{position:absolute;inset:27%;opacity:.75}
+.lan5{background:#63bccb}.gs5{position:absolute;inset:0;pointer-events:none}.gem5{position:absolute}.gem5 svg{display:block;width:100%;height:100%}
+.sel5::before{content:'';position:absolute;inset:3%;border:3px solid #ffd23f;border-radius:18%}/* ramka w kolorze klocków: diament zatrzymuje się na obu tak samo */
+.ice5{outline:10px solid #e3bd84;border-radius:6px;overflow:visible;margin:14px auto}.in5{filter:drop-shadow(0 0 5px #c9f7ff)}

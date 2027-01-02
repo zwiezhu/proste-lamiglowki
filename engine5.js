@@ -126,13 +126,13 @@
     status: (l, s) => Szkielka.view(l, s).every((v, c) => v === l.n[c]) ? 'won' : 'play'
   };
   G.szkielka = Szkielka;
-  // ---------- Diamenty ---------- level {n, rock:[], hole:[puste miejsca], at:[diamenty], sol:[]}. Ruch = [diament, kierunek]: sunie, aż stuknie w ścianę, brzeg albo drugi diament.
+  // ---------- Diamenty ---------- level {n, rock:[], hole:[puste miejsca], at:[diamenty], sol:[]}. Ruch = [diament, kierunek]: sunie, aż wpadnie do dziury albo stuknie w klocek, ramkę lub drugi diament. Diament w dziurze już się nie rusza, ale zatrzymuje inne.
   const DIR = [[0, -1], [1, 0], [0, 1], [-1, 0]];
   const Diamenty = {
     dir: DIR,
     start: l => l.at.slice(),
-    to(l, s, i, d) { const [dx, dy] = DIR[d]; let p = s[i]; for (;;) { const x = p % l.n + dx, y = (p / l.n | 0) + dy, q = y * l.n + x; if (x < 0 || y < 0 || x >= l.n || y >= l.n || l.rock.includes(q) || s.includes(q)) return p; p = q; } },
-    moves(l, s) { const o = []; s.forEach((p, i) => DIR.forEach((_, d) => { if (Diamenty.to(l, s, i, d) !== p) o.push([i, d]); })); return o; },
+    to(l, s, i, d) { const [dx, dy] = DIR[d]; let p = s[i]; for (;;) { const x = p % l.n + dx, y = (p / l.n | 0) + dy, q = y * l.n + x; if (x < 0 || y < 0 || x >= l.n || y >= l.n || l.rock.includes(q) || s.includes(q)) return p; p = q; if (l.hole.includes(p)) return p; } },
+    moves(l, s) { const o = []; s.forEach((p, i) => l.hole.includes(p) || DIR.forEach((_, d) => { if (Diamenty.to(l, s, i, d) !== p) o.push([i, d]); })); return o; },
     play: (l, s, [i, d]) => s.map((p, j) => j === i ? Diamenty.to(l, s, i, d) : p),
     won: (l, s) => l.hole.every(h => s.includes(h)),
     key: s => s.slice().sort((a, b) => a - b).join(),

@@ -20,7 +20,7 @@ function walk5(b,w,h,G,far){const l=L(),A=Engine5.adj5,cell=e=>{const r=b.getBou
  b.onpointerdown=e=>{if(busy)return;const t=cell(e);if(t<0)return;drag=true;try{b.setPointerCapture(e.pointerId)}catch(_){}down(t)};b.onpointermove=e=>{if(drag&&!busy)toward(cell(e))};b.onpointerup=b.onpointercancel=()=>{drag=false};
  b.onkeydown=e=>{const d={ArrowUp:-w,ArrowDown:w,ArrowLeft:-1,ArrowRight:1}[e.key];if(!d||busy)return;e.preventDefault();const {s,st}=replay(),p=s.at+d;if(st==='play'&&A(w,h,s.at).includes(p))G.can(l,s,p)?step(p):no(p)}}
 const box5=(w,h,p,x=0)=>`left:${p%w*100/w+x}%;top:${(p/w|0)*100/h+x*w/h}%;width:${100/w-2*x}%;height:${100/h-2*x*w/h}%`;
-const board5=(label,w,h,cls='wb')=>{let b=stage.querySelector('.'+cls);if(!b||b.dataset.k!==id()){stage.innerHTML=`<div class="${cls}" tabindex="0" role="img" aria-label="${label}" style="aspect-ratio:${w}/${h};max-width:${Math.min(400,w*92)}px"><div class="lay"></div><div class="me"></div></div>`;b=stage.firstChild;b.dataset.k=id();b.fresh=true}else b.fresh=false;return b};
+const board5=(label,w,h,cls='wb')=>{let b=stage.querySelector('.'+cls.replace(/ /g,'.'));if(!b||b.dataset.k!==id()){stage.innerHTML=`<div class="${cls}" tabindex="0" role="img" aria-label="${label}" style="aspect-ratio:${w}/${h};max-width:${Math.min(400,w*92)}px"><div class="lay"></div><div class="me"></div></div>`;b=stage.firstChild;b.dataset.k=id();b.fresh=true}else b.fresh=false;return b};
 
 // ---- Diamenty (w kodzie paczki): każdy zebrany diament dokłada po jednej cegle do każdego muru, gotowy mur zamyka drogę
 const gem5='<path d="M50 16l30 34-30 34-30-34z" fill="#6fe7ff"/><path d="M50 16l30 34H20z" fill="#c9f7ff"/><path d="M50 16l13 34-13 34-13-34z" fill="#fff" opacity=".45"/>',
@@ -30,27 +30,32 @@ sq5=x=>`<svg viewBox="0 0 100 100">${x}</svg>`;
 // diamenty, do których nie ma już drogi
 const lost5=(l,s)=>{const seen=new Set([s.at]),q=[s.at];for(const p of q)for(const a of Engine5.adj5(l.n,l.n,p))if(!seen.has(a)&&Engine4.Sniezka.can(l,s,a)){seen.add(a);q.push(a)}return s.snow.filter(p=>!seen.has(p))};
 let pick5={k:'',n:0};
-// ---- Diamenty: puste miejsce ma dokładnie kształt diamentu, a wybrany diament pokazuje, dokąd dojedzie
-const hole5='<path d="M50 9l37 41-37 41-37-41z" fill="#0b333c" stroke="#fff" stroke-width="6" stroke-linejoin="round"/>';
-let on5={k:'',i:0};
-function draw5diamenty(){const l=L(),{s,st}=replay(),n=l.n,E=X5.diamenty,key=id(),b=board5('Plansza z diamentami i pustymi miejscami. Strzałki popychają wybrany diament, spacja wybiera następny.',n,n);
- if(on5.k!==key)on5={k:key,i:l.sol[0][0]};if(!b.querySelector('.gs5'))b.insertAdjacentHTML('beforeend','<div class="gs5"></div>');const i=on5.i;
- msg(st==='lost'?'Stąd już nie da się wypełnić wszystkich. Cofnij.':'');
- const lane={},land={};if(st==='play')E.dir.forEach(([dx,dy],d)=>{const t=E.to(l,s,i,d);for(let p=s[i];p!==t;){p+=dx+dy*n;lane[p]=d}if(t!==s[i])land[t]=d});
- b.firstChild.innerHTML=Array.from({length:n*n},(_,p)=>`<div class="c ${l.rock.includes(p)?'wall5':'floor5'} ${p in lane?'lan5':''}" data-c="${p}" style="${box5(n,n,p,.25)}">${l.hole.includes(p)?sq5(hole5):''}${p in land?`<i class="gho5">${sq5(gem5)}</i>`:''}</div>`).join('');
- b.querySelector('.gs5').innerHTML=s.map((p,j)=>`<div class="gem5 ${j===i&&st==='play'&&s.length>1?'sel5':''} ${l.hole.includes(p)?'in5':''}" data-g="${j}" style="${box5(n,n,p,.25)}">${sq5(gem5)}</div>`).join('');
- // ruch: diament jedzie, na końcu stuka w to, co go zatrzymało
- if(f5&&!matchMedia('(prefers-reduced-motion:reduce)').matches){const [j,p0]=f5,q=s[j],dx=p0%n-q%n,dy=(p0/n|0)-(q/n|0),len=Math.abs(dx)+Math.abs(dy),e=b.querySelector(`[data-g="${j}"]`),w=b.offsetWidth/n,sx=Math.sign(dx),sy=Math.sign(dy),T=90+len*55;
-  e.animate([{transform:`translate(${dx*w}px,${dy*w}px)`,easing:'cubic-bezier(.4,0,.9,.6)'},{transform:'none',offset:.8},{transform:`translate(${sx*4}px,${sy*4}px)`,offset:.9},{transform:'none'}],{duration:T/.8});
-  const hit=q-sx-sy*n,o=s.indexOf(hit),x=q%n-sx,y=(q/n|0)-sy;if(x>=0&&y>=0&&x<n&&y<n){const h=o>=0?b.querySelector(`[data-g="${o}"]`):b.querySelector(`[data-c="${hit}"]`);h?.animate([{transform:'none'},{transform:`translate(${-sx*3}px,${-sy*3}px)`},{transform:'none'}],{duration:160,delay:T})}}
+// ---- Diamenty: dziura ma kształt diamentu i łapie go, gdy nad nią przejeżdża. Drogę widać dopiero po dotknięciu diamentu
+const hole5='<path d="M50 8l38 42-38 42-38-42z" fill="#08262d"/><path d="M12 50l38 42 38-42" fill="none" stroke="#8fe0ee" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"/>',
+block5='<rect x="3" y="3" width="94" height="94" rx="14" fill="#a97f4c"/><rect x="3" y="3" width="94" height="82" rx="14" fill="#e3bd84"/>';
+let on5={k:'',i:-1};
+// pokaz na pierwszych poziomach: przezroczysty diament jedzie razem z dłonią i wpada
+const demo5=(l,s,[i,d])=>{const b=q5('.wb'),e=b?.querySelector(`[data-g="${i}"]`);if(!e||matchMedia('(prefers-reduced-motion:reduce)').matches)return;b.querySelector('.demo5')?.remove();const t=X5.diamenty.to(l,s,i,d),u=b.offsetWidth/l.n,to=`translate(${(t%l.n-s[i]%l.n)*u}px,${((t/l.n|0)-(s[i]/l.n|0))*u}px)`,c=e.cloneNode(true);c.removeAttribute('data-g');c.classList.add('demo5');e.after(c);
+ c.animate([{transform:'none',opacity:0},{transform:'none',opacity:.75,offset:.28},{transform:to,opacity:.75,offset:.7},{transform:to,opacity:.75,offset:.88},{transform:to,opacity:0}],{duration:2200,iterations:Infinity,easing:'ease-in-out'})};
+function draw5diamenty(){const l=L(),{s,st}=replay(),n=l.n,E=X5.diamenty,key=id(),b=board5('Plansza z diamentami i dziurami. Spacja wybiera diament, strzałki go popychają.',n,n,'wb ice5'),free=s.map((_,j)=>j).filter(j=>!l.hole.includes(s[j]));
+ if(on5.k!==key||!free.includes(on5.i))on5={k:key,i:-1};if(!b.querySelector('.gs5'))b.insertAdjacentHTML('beforeend','<div class="gs5"></div>');const i=on5.i;
+ msg(st==='lost'?'Stąd już się nie uda. Cofnij.':'');
+ const lane={};if(st!=='won'&&i>=0)E.dir.forEach(([dx,dy],d)=>{const t=E.to(l,s,i,d);for(let p=s[i];p!==t;){p+=dx+dy*n;lane[p]=d}});
+ b.firstChild.innerHTML=Array.from({length:n*n},(_,p)=>`<div class="c floor5 ${p in lane?'lan5':''}" data-c="${p}" style="${box5(n,n,p,.25)}">${l.rock.includes(p)?sq5(block5):l.hole.includes(p)?sq5(hole5):''}</div>`).join('');
+ b.querySelector('.gs5').innerHTML=s.map((p,j)=>`<div class="gem5 ${j===i?'sel5':''} ${l.hole.includes(p)?'in5':''}" data-g="${j}" style="${box5(n,n,p,.25)}">${sq5(gem5)}</div>`).join('');
+ // ruch: diament jedzie, potem wpada do dziury albo stuka w to, co go zatrzymało
+ if(f5&&!matchMedia('(prefers-reduced-motion:reduce)').matches){const [j,p0]=f5,q=s[j],dx=p0%n-q%n,dy=(p0/n|0)-(q/n|0),len=Math.abs(dx)+Math.abs(dy),e=b.querySelector(`[data-g="${j}"]`),w=b.offsetWidth/n,sx=Math.sign(dx),sy=Math.sign(dy),T=110+len*65,from={transform:`translate(${dx*w}px,${dy*w}px)`,easing:'cubic-bezier(.4,0,.9,.6)'};
+  if(l.hole.includes(q))e.animate([from,{transform:'none',offset:T/(T+260)},{transform:'scale(1.22)',offset:(T+90)/(T+260)},{transform:'scale(.84)',offset:(T+190)/(T+260)},{transform:'none'}],{duration:T+260});
+  else{e.animate([from,{transform:'none',offset:.8},{transform:`translate(${sx*5}px,${sy*5}px)`,offset:.9},{transform:'none'}],{duration:T/.8});
+   const hit=q-sx-sy*n,o=s.indexOf(hit),x=q%n-sx,y=(q/n|0)-sy,h=x>=0&&y>=0&&x<n&&y<n?(o>=0?b.querySelector(`[data-g="${o}"]`):b.querySelector(`[data-c="${hit}"]`)):b;h?.animate([{transform:'none'},{transform:`translate(${-sx*4}px,${-sy*4}px)`},{transform:'none'}],{duration:170,delay:T})}}
  f5=null;
- const go=(j,d)=>{const r=replay();if(r.st!=='play')return;if(E.to(l,r.s,j,d)===r.s[j]){on5.i=j;draw();shake5(b.querySelector(`[data-g="${j}"]`));return}on5.i=j;f5=[j,r.s[j]];mv().push([j,d]);after(700)};
+ const go=(j,d)=>{const r=replay();if(r.st==='won'||!free.includes(j))return;if(E.to(l,r.s,j,d)===r.s[j]){shake5(b.querySelector(`[data-g="${j}"]`));return}on5.i=-1;f5=[j,r.s[j]];mv().push([j,d]);after(900)};
  const cell=e=>{const r=b.getBoundingClientRect(),x=Math.floor((e.clientX-r.left)/r.width*n),y=Math.floor((e.clientY-r.top)/r.height*n);return x<0||y<0||x>=n||y>=n?-1:y*n+x};let a=null;
- b.onpointerdown=e=>{if(st!=='play')return;const p=cell(e),j=s.indexOf(p);a={x:e.clientX,y:e.clientY,p,j};try{b.setPointerCapture(e.pointerId)}catch(_){}if(j>=0&&j!==on5.i){on5.i=j;const A=a;draw();b.again5?.(A)}};
+ b.onpointerdown=e=>{if(st==='won')return;const p=cell(e),j=free.find(j=>s[j]===p)??-1;a={x:e.clientX,y:e.clientY,p,j};try{b.setPointerCapture(e.pointerId)}catch(_){}if(j>=0&&j!==on5.i){on5.i=j;const A=a;draw();b.again5(A)}};
  b.again5=A=>{a=A};
- b.onpointermove=e=>{if(!a)return;const dx=e.clientX-a.x,dy=e.clientY-a.y;if(Math.max(Math.abs(dx),Math.abs(dy))<Math.min(22,b.offsetWidth/n*.35))return;const j=a.j>=0?a.j:on5.i;a=null;go(j,Math.abs(dx)>Math.abs(dy)?(dx>0?1:3):(dy>0?2:0))};
- b.onpointerup=()=>{if(!a)return;const {p,j}=a;a=null;if(j>=0)return;if(p in lane)go(on5.i,lane[p])};b.onpointercancel=()=>{a=null};
- b.onkeydown=e=>{const d={ArrowUp:0,ArrowRight:1,ArrowDown:2,ArrowLeft:3}[e.key];if(d!=null){e.preventDefault();go(on5.i,d)}else if(e.key===' '||e.key==='Enter'){e.preventDefault();on5.i=(on5.i+1)%s.length;draw()}};
+ b.onpointermove=e=>{if(!a)return;const dx=e.clientX-a.x,dy=e.clientY-a.y;if(Math.max(Math.abs(dx),Math.abs(dy))<Math.min(22,b.offsetWidth/n*.35))return;const j=a.j>=0?a.j:on5.i>=0?on5.i:free.length===1?free[0]:-1;a=null;if(j>=0)go(j,Math.abs(dx)>Math.abs(dy)?(dx>0?1:3):(dy>0?2:0))};
+ b.onpointerup=()=>{if(!a)return;const {p,j}=a;a=null;if(j<0&&p in lane)go(on5.i,lane[p])};b.onpointercancel=()=>{a=null};
+ b.onkeydown=e=>{const d={ArrowUp:0,ArrowRight:1,ArrowDown:2,ArrowLeft:3}[e.key];if(d!=null){e.preventDefault();go(on5.i<0?free[0]:on5.i,d)}else if((e.key===' '||e.key==='Enter')&&free.length){e.preventDefault();on5.i=free[(free.indexOf(on5.i)+1)%free.length];draw()}};
  return st}
 
 function draw5paczki(){const l=L(),{s,st}=replay(),n=l.n,far=st==='won'?[]:lost5(l,s),bad=far.length>0,got=l.snow.length-s.snow.length,key=id(),b=board5('Plansza z diamentami i murami. Steruj palcem albo strzałkami na klawiaturze.',n,n);
@@ -281,7 +286,7 @@ function draw5szkielka(){const l=L(),{s,st}=replay(),E=X5.szkielka,low=innerHeig
 const hand5p=(l,s,[i,p])=>{const a=q5(`[data-i="${i}"]`),[w,h]=dim5(l.p[i]),b=q5('.wr5'),[x,y]=mid5(b),u=b.offsetWidth/l.w;return a&&[mid5(a),[x+(p%l.w+w/2-l.w/2)*u,y+((p/l.w|0)+h/2-l.h/2)*u]]};
 const q5=(x,i=0)=>stage.querySelectorAll(x)[i],at5=(b,w,h,p)=>{const [x,y]=mid5(b),r=b.getBoundingClientRect();return[x-r.width/2+(p%w+.5)*r.width/w,y-r.height/2+((p/w|0)+.5)*r.height/h]};
 const Gry5={
-diamenty:{info:['Diamenty','Wsuń diamenty w puste miejsca. Popchnięty diament sunie, aż w coś stuknie.'],col:'#1f7484',draw:draw5diamenty,hand:(l,s,[i,d])=>[at5(q5('.wb'),l.n,l.n,s[i]),at5(q5('.wb'),l.n,l.n,X5.diamenty.to(l,s,i,d))],art:()=>`<svg x="4" y="21" width="48" height="48" viewBox="0 0 100 100">${gem5}</svg><path d="M56 45H76M69 37l8 8-8 8" fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/><svg x="80" y="21" width="48" height="48" viewBox="0 0 100 100">${hole5}</svg>`},
+diamenty:{info:['Diamenty','Wrzuć każdy diament do dziury. Popchnięty jedzie prosto, aż wpadnie albo w coś stuknie.'],col:'#1f7484',draw:draw5diamenty,hand:(l,s,[i,d])=>(demo5(l,s,[i,d]),[at5(q5('.wb'),l.n,l.n,s[i]),at5(q5('.wb'),l.n,l.n,X5.diamenty.to(l,s,i,d))]),art:()=>`<svg x="4" y="21" width="48" height="48" viewBox="0 0 100 100">${gem5}</svg><path d="M56 45H76M69 37l8 8-8 8" fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/><svg x="80" y="21" width="48" height="48" viewBox="0 0 100 100">${hole5}</svg>`},
 szkielka:{info:['Szkiełka','Ułóż taki sam obrazek jak u góry. Gdzie klocki na siebie zachodzą, robi się ciemniej.'],col:'#504a45',draw:draw5szkielka,hand:hand5p,art:()=>{const c=[[0,1],[1,1],[2,1]],d=[[1,0],[1,1],[1,2]];return`<svg x="21" y="2" width="88" height="88" viewBox="-6 -6 312 312">${pane5([0,1,0,1,2,1,0,1,0],3,3)}${[c,d].map(q=>rim5(q,'stroke="#2d2926" stroke-width="7"')).join('')}</svg>`}},
 warstwy:{info:['Warstwy','Zakryj wszystkie ciemne pola. Kwadrat w środku to miejsce na jeszcze jeden klocek.'],col:'#75503f',draw:draw5warstwy,hand:hand5p,art:()=>`<svg x="9" y="4" width="112" height="84" viewBox="0 0 400 300">${[[0,0],[0,1],[1,1],[2,1],[3,1],[3,2],[2,2]].map(([x,y])=>sqw5(x,y,0,'fill="#3a2419"')).join('')}${body5([[0,0],[0,1],[1,1]],WC5[0])}${body5([[1,1],[2,1],[3,1]],WC5[1],x=>x===1?1:0)}${sqw5(2,2,0,'fill="#3a2419"')}${sqw5(3,2,0,'fill="#3a2419"')}</svg>`},
 paski:{info:['Paski','Ułóż taki sam obrazek jak u góry. Nowy pasek przykrywa poprzednie.'],col:'#33406f',draw:draw5paski,hand:(l,s,m)=>{const [x,y]=mid5(q5(`[data-t="${m}"]`)),r=q5('.bd').getBoundingClientRect();return[[x,y],m<l.h?[x+r.width,y]:[x,y+r.height]]},art:()=>{const b=(x,y,w,h,c)=>`<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="6" fill="${STC5[c]}" stroke="#33406f" stroke-width="3"/>`;return b(20,12,90,22,0)+b(38,2,22,82,2)+b(70,2,22,82,1)+b(20,50,90,22,3)+b(38,40,22,44,2)}},

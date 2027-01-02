@@ -257,6 +257,8 @@ if(!D.sch2){for(const o of ['mv','done']){const n={};for(const k in D[o]||{}){co
 if(!D.cz2){for(const o of ['mv','done']){const n={};for(const k in D[o]||{}){const m=/^czekolada(\d+)$/.exec(k);n[m&&+m[1]?'czekolada'+(+m[1]+1):k]=D[o][k]}D[o]=n}if(D.lv.czekolada!=null)D.lv.czekolada=0;D.cz2=1}
 // wersja Warstw z czterema poziomami nauki została cofnięta: ukończone poziomy wracają na swoje numery
 if(D.wr2&&!D.wr3){for(const o of ['mv','done']){const n={};for(const k in D[o]||{}){const m=/^warstwy(\d+)$/.exec(k),i=m&&+m[1];if(!m)n[k]=D[o][k];else if(o==='done'&&i!==1&&i!==3)n['warstwy'+(i?i===2?1:i-2:0)]=D[o][k]}D[o]=n}if(D.lv.warstwy!=null)D.lv.warstwy=0;D.wr3=1}
+// Diamenty z dziurami mają nowe poziomy
+if(!D.di3){for(const o of ['mv','done'])for(const k in D[o]||{})if(/^diamenty\d/.test(k))delete D[o][k];delete D.lv.diamenty;D.di3=1}
 // Diamenty: trzy poziomy nauki w miejsce pierwszego, reszta przesuwa się o dwa
 if(!D.di2){for(const o of ['mv','done']){const n={};for(const k in D[o]||{}){const m=/^paczki(\d+)$/.exec(k),i=m&&+m[1];if(!m)n[k]=D[o][k];else if(o==='done')n['paczki'+(i?i+2:0)]=D[o][k]}D[o]=n}if(D.lv.paczki!=null)D.lv.paczki=0;D.di2=1}
 // Łańcuch dostał trzy poziomy nauki na początku
