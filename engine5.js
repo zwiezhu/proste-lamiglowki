@@ -116,6 +116,16 @@
     status: (l, s) => s.every(p => p >= 0) ? 'won' : Warstwy.dead(l, s).length ? 'lost' : 'play'
   };
   G.warstwy = Warstwy;
+  // ---------- Szkiełka ---------- poziom jak w Warstwach: n to obrazek (0 puste, 1 jasne, 2 ciemne). Klocki można kłaść wszędzie na planszy, wygrywa taki sam obrazek.
+  const Szkielka = {
+    start: Warstwy.start, cells: Warstwy.cells, on: Warstwy.on, play: Warstwy.play,
+    view(l, s, skip = -1) { const d = l.n.map(() => 0); s.forEach((p, i) => { if (p >= 0 && i !== skip) for (const c of Warstwy.cells(l, i, p)) d[c]++; }); return d; },
+    moves(l, s) { const o = []; s.forEach((q, i) => { for (let p = 0; q < 0 && p < l.w * l.h; p++) if (Warstwy.on(l, i, p)) o.push([i, p]); }); return o; },
+    // pola za ciemne od razu, a gdy leżą wszystkie klocki, także za jasne
+    wrong(l, s) { const d = Szkielka.view(l, s), all = s.every(p => p >= 0); return d.map((_, c) => c).filter(c => d[c] > l.n[c] || (all && d[c] < l.n[c])); },
+    status: (l, s) => Szkielka.view(l, s).every((v, c) => v === l.n[c]) ? 'won' : 'play'
+  };
+  G.szkielka = Szkielka;
   const api = { G, adj5: adj, D4: D };
   if (typeof module !== 'undefined') module.exports = api; else root.Engine5 = api;
 })(typeof self !== 'undefined' ? self : this);

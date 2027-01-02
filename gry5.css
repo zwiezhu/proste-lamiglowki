@@ -103,6 +103,8 @@ body[data-g=warstwy]{--bg:#75503f;--deep:#3a2419;--hot:#ffd23f}
 .tray5.low{gap:7px;margin:0 -6px}.tray5.low button{min-width:48px;padding:5px 8px}
 .tray5 .used{background:#0000001f}.tray5 .used svg,.tray5 .held svg{visibility:hidden}.tray5 .sel{background:#ffd23f55;box-shadow:0 0 0 4px #ffd23f}.tray5 .dead{background:#ffb3a6;box-shadow:0 0 0 4px #ff6b52}
 .ghost5{position:absolute;left:0;top:0;z-index:50;pointer-events:none;opacity:.94;filter:drop-shadow(0 6px 5px #0007)}
-.hol5{transform-box:fill-box;transform-origin:center;animation:hol5 .8s infinite ease-in-out alternate}@keyframes hol5{to{transform:scale(1.22)}}
 .in5{animation:in5 .24s var(--ease)}@keyframes in5{from{transform:translateY(-14px);opacity:.5}}
-@media(prefers-reduced-motion:reduce){.in5,.hol5{animation:none}}
+@media(prefers-reduced-motion:reduce){.in5{animation:none}}
+/* szkiełka, reszta wspólna z warstwami */
+body[data-g=szkielka]{--bg:#504a45;--deep:#2d2926;--hot:#ffd23f}
+.wr5.gl5{margin:4px auto 16px}body[data-g=szkielka] .tray5 button{background:#ffffff1a}body[data-g=szkielka] .tray5 .used{background:#0000001f}body[data-g=szkielka] .tray5 .sel{background:#ffffff38;box-shadow:0 0 0 4px #fff}

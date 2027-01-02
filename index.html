@@ -211,7 +211,7 @@ dialog .b{width:100%;color:#fff;margin-top:8px}dialog .b.main{color:#1b1b1b}
 <div class="links"><button id="help">Zasady</button><button id="res">Moje oceny i wyniki</button></div>
 </main>
 <dialog id="dlg"><h2>Oceny i wyniki</h2><pre id="sum"></pre><button class="b main" id="copy">Kopiuj</button><button class="b" id="close">Zamknij</button></dialog>
-<script src="engine.js"></script><script src="slownik.js"></script><script src="poziomy.js"></script><script src="engine2.js"></script><script src="poziomy2.js"></script><script src="engine3.js"></script><script src="slowa3.js"></script><script src="poziomy3.js"></script><script src="engine4.js"></script><script src="poziomy4.js"></script><script src="engine5.js"></script><script src="poziomy5.js"></script><script src="poziomy6.js"></script><script src="poziomy7.js"></script><script src="gry5.js"></script>
+<script src="engine.js"></script><script src="slownik.js"></script><script src="poziomy.js"></script><script src="engine2.js"></script><script src="poziomy2.js"></script><script src="engine3.js"></script><script src="slowa3.js"></script><script src="poziomy3.js"></script><script src="engine4.js"></script><script src="poziomy4.js"></script><script src="engine5.js"></script><script src="poziomy5.js"></script><script src="poziomy6.js"></script><script src="poziomy7.js"></script><script src="poziomy8.js"></script><script src="gry5.js"></script>
 <script>
 const {Kamyki:K,Strzalki:S,SHELF,VOW}=Engine,OK=Slownik.OK,$=i=>document.getElementById(i),KEY='lamiglowki';
 // trzy pierwsze poziomy Ramek uczą: weź kolor, zmień kolor, pomyśl o kolejności
@@ -221,7 +221,7 @@ Poziomy.pociagNauka=[{n:3,head:3,rock:[0,1,2,6,7,8],w:{4:1},z:{5:1},sol:[4,5]},{
 Poziomy.pociag=[...Poziomy.pociagNauka,...Poziomy.pociag,...Poziomy.pociagDalej];
 const {Uklad:U,Ogonek:O,Zamiana:ZA,Koszyk:KO,Kameleon:KA,Domino:DO}=Engine3,GR=Slowa3.GRUPY,{Sniezka:SN,Farby:FA,Zaby:ZB,adj:near4}=Engine4;
 const KW=KA; // ruch to jedno pole; dawne zapisy ze skokiem od razu do celu dają ten sam stan, bo po drodze były tylko puste pola
-const OLD=['pociag','kameleon','sniezka','kamyki','samogloski','kolejka','zagiecie'];
+const OLD=['warstwy','pociag','kameleon','sniezka','kamyki','samogloski','kolejka','zagiecie'];
 const INFO={
 sniezka:['Śnieżka (stara)','Tocz kulę palcem i zbierz cały śnieg. Każda zaspa powiększa ją o 1. Bramka przepuszcza kulę najwyżej tej wielkości, którą pokazuje.'],
 zaby:['Żaby','Zbierz wszystkie żaby w jeden stos. Jedna żaba skacze o 1 liść, stos z dwóch o 2, z trzech o 3. Trzeba trafić na inne żaby.'],
@@ -256,8 +256,8 @@ if(!D.sch2){for(const o of ['mv','done']){const n={};for(const k in D[o]||{}){co
 // Czekolada dostała poziom nauki na drugim miejscu, więc dalsze numery przesuwają się o jeden
 if(!D.cz2){for(const o of ['mv','done']){const n={};for(const k in D[o]||{}){const m=/^czekolada(\d+)$/.exec(k);n[m&&+m[1]?'czekolada'+(+m[1]+1):k]=D[o][k]}D[o]=n}if(D.lv.czekolada!=null)D.lv.czekolada=0;D.cz2=1}
 // Łańcuch dostał trzy poziomy nauki na początku
-// Warstwy dostały dwa nowe poziomy nauki: ukończone poziomy przesuwają się, a gra zaczyna się od nauki
-if(!D.wr2){for(const o of ['mv','done']){const n={};for(const k in D[o]||{}){const m=/^warstwy(\d+)$/.exec(k);if(!m)n[k]=D[o][k];else if(o==='done')n['warstwy'+(+m[1]?+m[1]+(+m[1]>1?2:1):0)]=D[o][k]}D[o]=n}if(D.lv.warstwy!=null)D.lv.warstwy=0;D.wr2=1}
+// wersja Warstw z czterema poziomami nauki została cofnięta: ukończone poziomy wracają na swoje numery
+if(D.wr2&&!D.wr3){for(const o of ['mv','done']){const n={};for(const k in D[o]||{}){const m=/^warstwy(\d+)$/.exec(k),i=m&&+m[1];if(!m)n[k]=D[o][k];else if(o==='done'&&i!==1&&i!==3)n['warstwy'+(i?i===2?1:i-2:0)]=D[o][k]}D[o]=n}if(D.lv.warstwy!=null)D.lv.warstwy=0;D.wr3=1}
 if(!D.ln3){for(const o of ['mv','done']){const n={};for(const k in D[o]||{}){const m=/^pociag(\d+)$/.exec(k);n[m?'pociag'+(+m[1]+3):k]=D[o][k]}D[o]=n}if(D.lv.pociag!=null)D.lv.pociag=0;D.ln3=1}
 // Ramki też mają trzy poziomy nauki na początku
 if(!D.rm3){for(const o of ['mv','done']){const n={};for(const k in D[o]||{}){const m=/^kameleon(\d+)$/.exec(k);n[m?'kameleon'+(+m[1]+3):k]=D[o][k]}D[o]=n}if(D.lv.kameleon!=null)D.lv.kameleon=0;D.rm3=1}
@@ -498,10 +498,10 @@ const ART={sniezka:()=>`<svg x="6" y="18" width="50" height="50" viewBox="0 0 40
 kolejka:()=>[0,1,2].map(i=>`<svg x="${10+i*38}" y="22" width="36" height="36" viewBox="0 0 40 40">${man([0,0,2][i],true)}</svg>`).join(''),pociag:()=>`<path d="M17 41h50" stroke="${LI}" stroke-width="27" stroke-linecap="round"/><svg x="6" y="36" width="10" height="10">${tail}</svg><svg x="20" y="26" width="30" height="30">${wag(2)}</svg><svg x="50" y="22" width="38" height="38">${wag(1,true)}</svg><rect x="92" y="23" width="36" height="36" rx="7" fill="#f4ecdd"/><svg x="95" y="26" width="30" height="30">${house(1)}</svg>`,zagnij:c=>`<path d="M30 8h42v66H30z" fill="#fff"/><path d="M72 8l32 12v66L72 74z" fill="#cfc8f5"/><circle cx="51" cy="41" r="10" fill="${c}"/><ellipse cx="88" cy="47" rx="7" ry="10" fill="${c}"/>`};
 function home(){tick++;clearTimeout(g5);D.home=true;save();document.body.classList.remove('quiet','rules');$('help').hidden=true;document.body.dataset.g='home';$('name').textContent='Proste łamigłówki';for(const i of ['back','prev','next','lv','undo','again'])$(i).hidden=true;$('rule').hidden=true;msg('');
  const cards=(list,c)=>`<div class="home ${c}">`+list.map(g=>{const n=doneN(g);return`<button data-g="${g}" style="background:${COL[g]}"><svg viewBox="0 0 130 88" aria-hidden="true">${(Gry5[g]?.art||ART[g]||(()=>''))(COL[g])}</svg><b>${INFO[g][0]}</b><span>${n?n+' z '+Poziomy[g].length:'Nowa'}${D.rate[g]!=null?', '+RATE[D.rate[g]].toLowerCase():''}</span></button>`}).join('')+'</div>';
- stage.innerHTML='<p class="old" style="margin-top:0">Nowe</p>'+cards(NEW5,'')+'<p class="old">Poprzednie</p>'+cards(Object.keys(INFO).filter(g=>!OLD.includes(g)&&!NEW5.includes(g)),'')+'<p class="old">Wcześniejsze wersje</p>'+cards(OLD,'small');stage.firstElementChild.parentNode.querySelectorAll('button').forEach(b=>b.onclick=()=>{D.g=b.dataset.g;D.home=false;open()})}
+ stage.innerHTML='<p class="old" style="margin-top:0">Nowe</p>'+cards(NEW5.filter(g=>!OLD.includes(g)),'')+'<p class="old">Poprzednie</p>'+cards(Object.keys(INFO).filter(g=>!OLD.includes(g)&&!NEW5.includes(g)),'')+'<p class="old">Wcześniejsze wersje</p>'+cards(OLD,'small');stage.firstElementChild.parentNode.querySelectorAll('button').forEach(b=>b.onclick=()=>{D.g=b.dataset.g;D.home=false;open()})}
 $('back').onclick=home;$('help').onclick=()=>document.body.classList.toggle('rules');
 
-function draw(){document.body.dataset.g=D.g;document.body.classList.toggle('quiet',QUIET.includes(D.g));document.body.classList.toggle('say',['schodki','czekolada','paski','lancuch','warstwy'].includes(D.g)&&lvl()<3);$('help').hidden=!QUIET.includes(D.g);for(const i of ['back','prev','next','lv','undo','again'])$(i).hidden=false;
+function draw(){document.body.dataset.g=D.g;document.body.classList.toggle('quiet',QUIET.includes(D.g));document.body.classList.toggle('say',['schodki','czekolada','paski','lancuch','warstwy','szkielka'].includes(D.g)&&lvl()<3);$('help').hidden=!QUIET.includes(D.g);for(const i of ['back','prev','next','lv','undo','again'])$(i).hidden=false;
  $('name').textContent=INFO[D.g][0];$('rule').textContent=INFO[D.g][1];$('rule').hidden=!QUIET.includes(D.g)&&lvl()>2&&!!D.done[D.g+0];$('lv').textContent=`${lvl()+1} / ${Poziomy[D.g].length}`;$('prev').disabled=!lvl();$('next').disabled=lvl()===Poziomy[D.g].length-1;
  const st={kamyki:drawK,strzalki:drawS,samogloski:drawW,kolejka:drawQ,pociag:drawT,zagiecie:drawF,zagnij:drawF,uklad:drawU,ogonek:drawO,zamiana:drawZ,koszyk:drawB,kameleon:drawC,domino:drawD,sniezka:drawN,zaby:drawJ,farby:drawP,...Object.fromEntries(NEW5.map(g=>[g,Gry5[g].draw]))}[D.g]();if(Gry5[D.g]||['zagnij','pociag','kameleon'].includes(D.g))guide5(st);$('undo').disabled=$('again').disabled=!mv().length;$('undo').classList.toggle('pulse',(QUIET.includes(D.g)||D.g==='kameleon')&&st==='lost');return st}
 function after(wait){save();const me=++tick,g=id(),st=draw();if(st==='won'){D.done[g]=1;save();setTimeout(()=>{if(me===tick&&g===id()&&!D.home)win()},wait??(D.g==='kamyki'?450:350))}}
